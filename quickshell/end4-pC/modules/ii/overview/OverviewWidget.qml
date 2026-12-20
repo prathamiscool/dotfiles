@@ -72,6 +72,12 @@ Item {
     StyledRectangularShadow {
         target: overviewBackground
     }
+
+    FlameBorderOverlay {
+        targetItem: overviewBackground
+        active: GlobalStates.overviewOpen && root.visible
+        z: 100
+    }
     Rectangle { // Background
         id: overviewBackground
         WindowGlass {

@@ -11,6 +11,35 @@ Singleton {
     id: root
     signal requestBluetoothDialog()
     property bool barOpen: true
+    property bool barShown: false
+    readonly property bool flameHideRequested: barShown || overviewOpen || wallpaperSelectorOpen
+    property color flameColor: "#e60026"
+    Behavior on flameColor { ColorAnimation { duration: 450 } }
+
+    FileView {
+        id: flameHideStateFile
+        path: Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-bar-shown`)
+        onLoadFailed: setText(root.flameHideRequested ? "1" : "0")
+        onLoaded: setText(root.flameHideRequested ? "1" : "0")
+    }
+
+    FileView {
+        id: flameColorStateFile
+        path: Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-flame-color`)
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            const c = text().trim();
+            if (c) root.flameColor = c;
+        }
+        onLoadedChanged: {
+            const c = text().trim();
+            if (c) root.flameColor = c;
+        }
+    }
+
+    onFlameHideRequestedChanged: flameHideStateFile.setText(flameHideRequested ? "1" : "0")
+
     property bool barStyleEditorOpen: false
     property bool crosshairOpen: false
     property bool equalizerOpen: false

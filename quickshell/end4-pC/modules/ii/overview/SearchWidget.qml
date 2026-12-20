@@ -174,6 +174,12 @@ Item { // Wrapper
         target: searchWidgetContent
     }
 
+    FlameBorderOverlay {
+        targetItem: searchWidgetContent
+        active: GlobalStates.overviewOpen
+        z: 10
+    }
+
     ClipboardPopover {
         id: clipboardPopover
         z: 50

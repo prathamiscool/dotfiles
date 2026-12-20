@@ -48,7 +48,7 @@
     },
     "transparency": {
       "automatic": true,
-      "backgroundTransparency": 0.11,
+      "backgroundTransparency": 0.08895775139664804,
       "contentTransparency": 0.57,
       "enable": false
     },
@@ -124,7 +124,7 @@
     "splitSide": "left",
     "thumbnailPath": "",
     "wallpaperAnimation": "magic",
-    "wallpaperPath": "/home/plutus/Pictures/Wallpapers/random_wallpaper-1.jpg",
+    "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_d82mvl.jpg",
     "widgets": {
       "blurRadius": 32,
       "blurWidgets": false,
@@ -432,7 +432,7 @@
     "tooltips": {
       "clickToShow": true,
       "enable": true,
-      "style": "default"
+      "style": "morph"
     },
     "topLeftIcon": "spark",
     "utilButtons": {
@@ -956,12 +956,12 @@
     "userPath": "",
     "wallhavenApiKey": "",
     "wallhavenCategories": "111",
-    "wallhavenColors": "",
+    "wallhavenColors": "000000,999999,cccccc,ffffff,424153",
     "wallhavenOrder": "desc",
     "wallhavenPurity": "100",
     "wallhavenQuery": "",
     "wallhavenRatios": "",
-    "wallhavenSorting": "views",
+    "wallhavenSorting": "hot",
     "wallhavenTopRange": "1y"
   },
   "windows": {

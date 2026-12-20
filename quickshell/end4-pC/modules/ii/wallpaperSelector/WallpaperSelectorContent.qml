@@ -165,6 +165,12 @@ MouseArea {
         target: wallpaperGridBackground
     }
 
+    FlameBorderOverlay {
+        targetItem: wallpaperGridBackground
+        active: GlobalStates.wallpaperSelectorOpen
+        z: 100
+    }
+
     Rectangle {
         id: wallpaperGridBackground
         WindowGlass {

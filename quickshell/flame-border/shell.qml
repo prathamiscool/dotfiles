@@ -9,8 +9,9 @@ ShellRoot {
     id: root
 
     property real cornerRadius: 22
-    property real flameReach: 24
-    property real pad: 3
+    readonly property real minWinDim: Math.min(root.winW, root.winH)
+    property real flameReach: Math.max(6, Math.min(24, 4.5 + root.minWinDim * 0.021))
+    property real pad: Math.max(1.5, Math.min(3, root.flameReach * 0.125))
 
     property color colFlame: "#e60026"
 
@@ -55,6 +56,13 @@ ShellRoot {
         } catch (e) {}
     }
 
+    FileView {
+        id: flameColorFile
+        path: Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-flame-color`)
+        onLoadFailed: setText(root.colFlame.toString())
+        onLoaded: setText(root.colFlame.toString())
+    }
+
     Process {
         id: colorExtractProc
         command: [root.pythonBin, root.extractorScript, root.currentWallpaper]
@@ -62,7 +70,10 @@ ShellRoot {
             onStreamFinished: {
                 try {
                     const c = JSON.parse(text);
-                    if (c.color) root.colFlame = c.color;
+                    if (c.color) {
+                        root.colFlame = c.color;
+                        flameColorFile.setText(c.color);
+                    }
                 } catch (e) {}
             }
         }
@@ -168,7 +179,7 @@ ShellRoot {
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:flameBorder"
-            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
             mask: Region {}

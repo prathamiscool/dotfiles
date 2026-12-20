@@ -69,18 +69,20 @@ void main() {
 
     float d = roundedDist(p, halfWin, cornerRadius);
     float depth = -d;
+    float reachPad = max(3.0, flameReach * (10.0 / 24.0));
 
-    if (depth < -0.5 || depth > flameReach + 10.0) {
+    if (depth < -0.5 || depth > flameReach + reachPad) {
         fragColor = vec4(0.0);
         return;
     }
 
     vec2 inDir = inwardNormal(p, halfWin, cornerRadius);
     float edgePos = (abs(inDir.y) > abs(inDir.x)) ? px.x : px.y;
+    float uvScale = sqrt(clamp(24.0 / max(flameReach, 4.0), 1.0, 3.5));
 
-    vec2 flowUv = vec2(edgePos * 0.065, depth * 0.058)
+    vec2 flowUv = vec2(edgePos * 0.065 * uvScale, depth * 0.058 * uvScale)
                 + vec2(0.0, -time * 1.65)
-                + vec2(px.y * 0.014, time * 0.38);
+                + vec2(px.y * 0.014 * uvScale, time * 0.38);
 
     vec2 warp = vec2(
         perlinFbm(flowUv * 1.25 + vec2(0.0, time * 0.65)) - 0.5,
@@ -97,9 +99,12 @@ void main() {
     float flameDensity = (1.0 - smoothstep(0.0, max(localReach, 1.0), depth)) * outerClip;
     flameDensity *= smoothstep(0.14, 0.56, fireNoise + 0.16 * wisp - depth / (flameReach * 1.9));
 
+    float sparkStart = flameReach * (4.0 / 24.0);
+    float sparkMid   = flameReach * (14.0 / 24.0);
+    float sparkEnd   = flameReach * (31.0 / 24.0);
     float sparkMask = smoothstep(0.67, 0.79, wisp)
-                    * smoothstep(4.0, 14.0, depth)
-                    * (1.0 - smoothstep(14.0, flameReach + 7.0, depth));
+                    * smoothstep(sparkStart, sparkMid, depth)
+                    * (1.0 - smoothstep(sparkMid, sparkEnd, depth));
 
     // Single pure saturated flame color keeping the full thickness
     float flameBody = smoothstep(0.06, 0.18, flameDensity);
