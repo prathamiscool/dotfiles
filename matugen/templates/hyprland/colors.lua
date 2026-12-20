@@ -1,29 +1,8 @@
 hl.config({
     general = {
         col = {
-            active_border = {
-                colors = {
-                    "rgba({{colors.primary.default.hex_stripped}}FF)",
-                    "rgba({{colors.tertiary.default.hex_stripped}}FF)",
-                    "rgba({{colors.primary_container.default.hex_stripped}}CC)",
-                    "rgba({{colors.primary.default.hex_stripped}}FF)",
-                },
-                angle = 0,
-            },
-            inactive_border = "rgba({{colors.surface_container_low.default.hex_stripped}}44)",
-        },
-    },
-    decoration = {
-        glow = {
-            color = {
-                colors = {
-                    "rgba({{colors.primary.default.hex_stripped}}88)",
-                    "rgba({{colors.tertiary.default.hex_stripped}}88)",
-                    "rgba({{colors.primary.default.hex_stripped}}88)",
-                },
-                angle = 0,
-            },
-            color_inactive = "rgba({{colors.surface_container_low.default.hex_stripped}}00)",
+            active_border   = "rgba({{colors.outline_variant.default.hex_stripped}}77)",
+            inactive_border = "rgba({{colors.surface_container_low.default.hex_stripped}}33)",
         },
     },
     misc = {
