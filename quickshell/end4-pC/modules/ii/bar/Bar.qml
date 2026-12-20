@@ -59,7 +59,15 @@ Scope {
                     onTriggered: barRoot.showCorners = true
                 }
 
+                FileView {
+                    id: barShownStateFile
+                    path: Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-bar-shown`)
+                    onLoadFailed: setText(barRoot.mustShow ? "1" : "0")
+                    onLoaded: setText(barRoot.mustShow ? "1" : "0")
+                }
+
                 onMustShowChanged: {
+                    barShownStateFile.setText(mustShow ? "1" : "0")
                     if (!Config.options.bar.autoHide.enable) return;
                     if (mustShow) {
                         cornerRevealTimer.restart()
@@ -134,6 +142,7 @@ Scope {
                     GlobalFocusGrab.addPersistent(barRoot);
                 }
                 Component.onDestruction: {
+                    barShownStateFile.setText("0");
                     GlobalFocusGrab.removePersistent(barRoot);
                 }
 

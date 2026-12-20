@@ -1,0 +1,196 @@
+//@ pragma Env QS_NO_RELOAD_POPUP=1
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Hyprland
+
+ShellRoot {
+    id: root
+
+    property real cornerRadius: 22
+    property real flameReach: 24
+    property real pad: 3
+
+    property color colFlame: "#e60026"
+
+    Behavior on colFlame { ColorAnimation { duration: 450 } }
+
+    property bool hasActive: false
+    property real winX: 0
+    property real winY: 0
+    property real winW: 0
+    property real winH: 0
+    property int winMonitor: -1
+    property bool winFullscreen: false
+    property bool barShown: false
+
+    property string barShownPath: `${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-bar-shown`
+
+    FileView {
+        id: barShownFile
+        path: Qt.resolvedUrl(root.barShownPath)
+        watchChanges: true
+        onFileChanged: reload()
+        onLoadedChanged: root.barShown = (text().trim() === "1")
+        onLoaded: root.barShown = (text().trim() === "1")
+        onLoadFailed: root.barShown = false
+    }
+
+    property string currentWallpaper: ""
+    property string configJsonPath: `${Quickshell.env("HOME")}/.config/illogical-impulse/config.json`
+    property string pythonBin: `${Quickshell.env("HOME")}/.local/state/quickshell/.venv/bin/python`
+    property string extractorScript: `${Quickshell.env("HOME")}/.config/quickshell/flame-border/extract_colors.py`
+
+    function updateFromConfig(raw) {
+        if (!raw || raw.trim().length === 0) return;
+        try {
+            const cfg = JSON.parse(raw);
+            const wp = cfg?.background?.wallpaperPath ?? "";
+            if (wp && wp !== root.currentWallpaper) {
+                root.currentWallpaper = wp;
+                colorExtractProc.running = false;
+                colorExtractProc.running = true;
+            }
+        } catch (e) {}
+    }
+
+    Process {
+        id: colorExtractProc
+        command: [root.pythonBin, root.extractorScript, root.currentWallpaper]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const c = JSON.parse(text);
+                    if (c.color) root.colFlame = c.color;
+                } catch (e) {}
+            }
+        }
+    }
+
+    Timer {
+        id: delayedConfigRead
+        interval: 100
+        repeat: false
+        onTriggered: root.updateFromConfig(configFileView.text())
+    }
+
+    FileView {
+        id: configFileView
+        path: Qt.resolvedUrl(root.configJsonPath)
+        watchChanges: true
+        onFileChanged: {
+            this.reload();
+            delayedConfigRead.restart();
+        }
+        onLoadedChanged: root.updateFromConfig(configFileView.text())
+    }
+
+    Timer {
+        id: pollTimer
+        interval: 16
+        repeat: false
+        onTriggered: {
+            activeWinProc.running = false;
+            activeWinProc.running = true;
+        }
+    }
+
+    Timer {
+        id: dragSyncTimer
+        interval: 180
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!activeWinProc.running) activeWinProc.running = true;
+        }
+    }
+
+    Process {
+        id: activeWinProc
+        running: true
+        command: ["hyprctl", "activewindow", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const obj = JSON.parse(text);
+                    if (!obj || !obj.at || !obj.size || obj.size[0] <= 0 || obj.size[1] <= 0) {
+                        root.hasActive = false;
+                        return;
+                    }
+                    root.winX = obj.at[0];
+                    root.winY = obj.at[1];
+                    root.winW = obj.size[0];
+                    root.winH = obj.size[1];
+                    root.winMonitor = obj.monitor ?? 0;
+                    root.winFullscreen = (obj.fullscreen ?? 0) > 0;
+                    root.hasActive = true;
+                } catch (e) {
+                    root.hasActive = false;
+                }
+            }
+        }
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            const n = event.name;
+            if (n === "activewindowv2" || n === "openwindow" || n === "closewindow"
+                || n === "movewindow" || n === "workspace" || n === "fullscreen"
+                || n === "changefloatingmode" || n === "pin") {
+                pollTimer.restart();
+            }
+        }
+    }
+
+    property real animTime: 0
+    FrameAnimation {
+        running: root.hasActive && !root.winFullscreen && !root.barShown
+        onTriggered: root.animTime += frameTime
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: overlayWin
+            required property var modelData
+            screen: modelData
+
+            readonly property var hyprMonitor: Hyprland.monitorFor(modelData)
+            readonly property real monX: hyprMonitor?.x ?? 0
+            readonly property real monY: hyprMonitor?.y ?? 0
+            readonly property bool onThisMonitor: root.hasActive && !root.winFullscreen
+                && (hyprMonitor ? (hyprMonitor.id === root.winMonitor) : true)
+
+            anchors { top: true; bottom: true; left: true; right: true }
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell:flameBorder"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+            mask: Region {}
+
+            ShaderEffect {
+                id: flameEffect
+                visible: overlayWin.onThisMonitor && !root.barShown
+                x: (root.winX - overlayWin.monX) - root.pad
+                y: (root.winY - overlayWin.monY) - root.pad
+                width: root.winW + root.pad * 2
+                height: root.winH + root.pad * 2
+
+                property real time: root.animTime
+                property real cornerRadius: root.cornerRadius
+                property real flameReach: root.flameReach
+                property real pad: root.pad
+                property vector2d size: Qt.vector2d(width, height)
+                property color colFlame: root.colFlame
+
+                blending: true
+                fragmentShader: Qt.resolvedUrl("flameBorder.frag.qsb")
+            }
+        }
+    }
+}

@@ -4,7 +4,15 @@ hl.config({
     general = {
         gaps_in = 3,
         gaps_out = 3,
-        border_size = 1,
+        border_size = 2,
+    },
+
+    decoration = {
+        glow = {
+            enabled = true,
+            range = 14,
+            render_power = 3,
+        },
     },
 
     dwindle = {
@@ -33,3 +41,8 @@ hl.config({
         },
     },
 })
+
+-- Slow rhythmic ease-in-out bezier sweep around active window borders & glow
+hl.curve("borderRhythm", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
+hl.animation({ leaf = "borderangle", enabled = true, speed = 80, bezier = "borderRhythm", style = "loop" })
+hl.animation({ leaf = "glowangle", enabled = true, speed = 80, bezier = "borderRhythm", style = "loop" })
