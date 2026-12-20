@@ -13,9 +13,11 @@ ShellRoot {
     property real flameReach: Math.max(6, Math.min(24, 4.5 + root.minWinDim * 0.021))
     property real pad: Math.max(1.5, Math.min(3, root.flameReach * 0.125))
 
-    property color colFlame: "#e60026"
+    property color colTop: "#e60026"
+    property color colBottom: "#e60026"
 
-    Behavior on colFlame { ColorAnimation { duration: 450 } }
+    Behavior on colTop { ColorAnimation { duration: 450 } }
+    Behavior on colBottom { ColorAnimation { duration: 450 } }
 
     property bool hasActive: false
     property real winX: 0
@@ -59,8 +61,8 @@ ShellRoot {
     FileView {
         id: flameColorFile
         path: Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-flame-color`)
-        onLoadFailed: setText(root.colFlame.toString())
-        onLoaded: setText(root.colFlame.toString())
+        onLoadFailed: setText(JSON.stringify({ top: root.colTop.toString(), bottom: root.colBottom.toString() }))
+        onLoaded: setText(JSON.stringify({ top: root.colTop.toString(), bottom: root.colBottom.toString() }))
     }
 
     Process {
@@ -70,9 +72,12 @@ ShellRoot {
             onStreamFinished: {
                 try {
                     const c = JSON.parse(text);
-                    if (c.color) {
-                        root.colFlame = c.color;
-                        flameColorFile.setText(c.color);
+                    const topC = c.top || c.color;
+                    const botC = c.bottom || topC;
+                    if (topC) {
+                        root.colTop = topC;
+                        root.colBottom = botC;
+                        flameColorFile.setText(JSON.stringify({ top: topC, bottom: botC }));
                     }
                 } catch (e) {}
             }
@@ -83,17 +88,18 @@ ShellRoot {
         id: delayedConfigRead
         interval: 100
         repeat: false
-        onTriggered: root.updateFromConfig(configFileView.text())
+        onTriggered: {
+            configFileView.path = "";
+            configFileView.path = Qt.resolvedUrl(root.configJsonPath);
+        }
     }
 
     FileView {
         id: configFileView
         path: Qt.resolvedUrl(root.configJsonPath)
         watchChanges: true
-        onFileChanged: {
-            this.reload();
-            delayedConfigRead.restart();
-        }
+        onFileChanged: delayedConfigRead.restart()
+        onLoaded: root.updateFromConfig(configFileView.text())
         onLoadedChanged: root.updateFromConfig(configFileView.text())
     }
 
@@ -172,6 +178,7 @@ ShellRoot {
             readonly property var hyprMonitor: Hyprland.monitorFor(modelData)
             readonly property real monX: hyprMonitor?.x ?? 0
             readonly property real monY: hyprMonitor?.y ?? 0
+            readonly property real monH: modelData?.height ?? 1080
             readonly property bool onThisMonitor: root.hasActive && !root.winFullscreen
                 && (hyprMonitor ? (hyprMonitor.id === root.winMonitor) : true)
 
@@ -197,7 +204,13 @@ ShellRoot {
                 property real flameReach: root.flameReach
                 property real pad: root.pad
                 property vector2d size: Qt.vector2d(width, height)
-                property color colFlame: root.colFlame
+                property vector2d ySpan: overlayWin.monH > 0
+                    ? Qt.vector2d(
+                        Math.max(0, Math.min(1, y / overlayWin.monH)),
+                        Math.max(0, Math.min(1, (y + height) / overlayWin.monH)))
+                    : Qt.vector2d(0.0, 1.0)
+                property color colTop: root.colTop
+                property color colBottom: root.colBottom
 
                 blending: true
                 fragmentShader: Qt.resolvedUrl("flameBorder.frag.qsb")

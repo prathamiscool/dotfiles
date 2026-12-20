@@ -13,8 +13,10 @@ Singleton {
     property bool barOpen: true
     property bool barShown: false
     readonly property bool flameHideRequested: barShown || overviewOpen || wallpaperSelectorOpen
-    property color flameColor: "#e60026"
-    Behavior on flameColor { ColorAnimation { duration: 450 } }
+    property color flameColorTop: "#e60026"
+    property color flameColorBottom: "#e60026"
+    Behavior on flameColorTop { ColorAnimation { duration: 450 } }
+    Behavior on flameColorBottom { ColorAnimation { duration: 450 } }
 
     FileView {
         id: flameHideStateFile
@@ -23,19 +25,28 @@ Singleton {
         onLoaded: setText(root.flameHideRequested ? "1" : "0")
     }
 
+    function _applyFlameColors(raw) {
+        const s = (raw ?? "").trim();
+        if (!s) return;
+        try {
+            const parsed = JSON.parse(s);
+            if (parsed.top) root.flameColorTop = parsed.top;
+            if (parsed.bottom) root.flameColorBottom = parsed.bottom;
+        } catch (e) {
+            if (s.startsWith("#")) {
+                root.flameColorTop = s;
+                root.flameColorBottom = s;
+            }
+        }
+    }
+
     FileView {
         id: flameColorStateFile
         path: Qt.resolvedUrl(`${Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"}/qs-flame-color`)
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: {
-            const c = text().trim();
-            if (c) root.flameColor = c;
-        }
-        onLoadedChanged: {
-            const c = text().trim();
-            if (c) root.flameColor = c;
-        }
+        onLoaded: root._applyFlameColors(text())
+        onLoadedChanged: root._applyFlameColors(text())
     }
 
     onFlameHideRequestedChanged: flameHideStateFile.setText(flameHideRequested ? "1" : "0")

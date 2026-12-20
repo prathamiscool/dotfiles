@@ -11,7 +11,9 @@ layout(std140, binding = 0) uniform buf {
     float flameReach;
     float pad;
     vec2 size;
-    vec4 colFlame;
+    vec2 ySpan;
+    vec4 colTop;
+    vec4 colBottom;
 };
 
 float roundedDist(vec2 p, vec2 halfSize, float r) {
@@ -106,9 +108,13 @@ void main() {
                     * smoothstep(sparkStart, sparkMid, depth)
                     * (1.0 - smoothstep(sparkMid, sparkEnd, depth));
 
-    // Single pure saturated flame color keeping the full thickness
-    float flameBody = smoothstep(0.06, 0.18, flameDensity);
-    vec3 rgb = colFlame.rgb;
-    float alpha = clamp(max(flameBody * 0.92, sparkMask * 0.88), 0.0, 1.0) * qt_Opacity;
+    // Wallpaper-aligned vertical gradient with luminous rim and feathered tips
+    float tGrad = smoothstep(0.08, 0.92, clamp(mix(ySpan.x, ySpan.y, qt_TexCoord0.y), 0.0, 1.0));
+    vec3 baseRgb = mix(colTop.rgb, colBottom.rgb, tGrad);
+    float flameBody = smoothstep(0.05, 0.20, flameDensity);
+    float rim = exp(-max(depth, 0.0) * 0.45) * 0.28;
+    vec3 rgb = mix(baseRgb, min(baseRgb * 1.25 + vec3(0.18), vec3(1.0)), rim * flameBody);
+    float bodyAlpha = flameBody * mix(0.45, 0.90, clamp(flameDensity * 1.15, 0.0, 1.0));
+    float alpha = clamp(max(bodyAlpha, sparkMask * 0.84), 0.0, 1.0) * qt_Opacity;
     fragColor = vec4(rgb * alpha, alpha);
 }

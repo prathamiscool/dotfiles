@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Window
 import qs
 import qs.modules.common
 
@@ -18,9 +19,18 @@ ShaderEffect {
     height: (targetItem?.height ?? 0) + pad * 2
     visible: active && targetItem && targetItem.visible && width > pad * 2 && height > pad * 2
 
+    readonly property real winH: Window.window?.height ?? 1080
+    readonly property real sceneY: root.visible && winH > 0 ? root.mapToItem(null, 0, 0).y : 0
+
     property real time: 0
     property vector2d size: Qt.vector2d(width, height)
-    property color colFlame: GlobalStates.flameColor
+    property vector2d ySpan: winH > 0
+        ? Qt.vector2d(
+            Math.max(0, Math.min(1, sceneY / winH)),
+            Math.max(0, Math.min(1, (sceneY + height) / winH)))
+        : Qt.vector2d(0.0, 1.0)
+    property color colTop: GlobalStates.flameColorTop
+    property color colBottom: GlobalStates.flameColorBottom
 
     FrameAnimation {
         running: root.visible
