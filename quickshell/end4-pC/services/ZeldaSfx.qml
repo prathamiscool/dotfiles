@@ -58,7 +58,7 @@ Singleton {
         function onMediaControlsOpenChanged() { root._playMenu(GlobalStates.mediaControlsOpen); }
         function onScreenLockedChanged() {
             if (Date.now() >= root._startupReadyAt && GlobalStates.screenLocked) {
-                Audio.playZeldaSfx("file-saved", 0.65, 500);
+                Audio.playZeldaSfx("cmd-success", 0.65, 500);
             }
         }
     }

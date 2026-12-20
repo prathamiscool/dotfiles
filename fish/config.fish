@@ -13,9 +13,14 @@ if status is-interactive
         alias ssh 'kitten ssh'
     end
 
-    # Zelda SFX when a long command finishes cleanly (>= 3.5s)
+    # Zelda SFX when a long non-interactive command finishes (>= 3.5s)
     function __zelda_cmd_sfx --on-event fish_postexec
         set -l st $status
+        set -l cmd_bin (string match -r '^\s*(?:sudo\s+|doas\s+)?([^\s;|&]+)' -- "$argv[1]")[2]
+        set -l base (basename -- "$cmd_bin" 2>/dev/null)
+        if contains -- "$base" nvim vim vi nano micro hx emacs less more man info top htop btop yazi ranger lf mc fzf ssh tmux zellij fish bash zsh sh python python3 node
+            return
+        end
         if test $st -eq 0 -a "$CMD_DURATION" -ge 3500
             "$HOME/.config/quickshell/end4-pC/scripts/zelda-sfx.sh" cmd-success 0.65 >/dev/null 2>&1 &
             disown 2>/dev/null

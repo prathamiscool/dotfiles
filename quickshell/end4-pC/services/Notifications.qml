@@ -187,9 +187,9 @@ Singleton {
             }
             root.notify(newNotifObject);
             if (!root.popupInhibited) {
-                const app = (newNotifObject.appName || "").toLowerCase();
-                const summary = (newNotifObject.summary || "").toLowerCase();
-                const body = (newNotifObject.body || "").toLowerCase();
+                const app = (notification?.appName || newNotifObject.appName || "").toLowerCase();
+                const summary = (notification?.summary || newNotifObject.summary || "").toLowerCase();
+                const body = (notification?.body || newNotifObject.body || "").toLowerCase();
                 const isSaveNotif = app === "neovim" && summary.endsWith(" saved");
                 const isBatteryAlert = app === "shell" && (summary.includes("low battery") || summary === "battery full");
                 const isScreenshot = app === "screen snip" && summary.startsWith("screenshot ");
