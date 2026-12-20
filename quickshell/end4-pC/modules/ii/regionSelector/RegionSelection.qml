@@ -310,6 +310,10 @@ PanelWindow {
             Config.options.screenRecord.microphone
         )
         Quickshell.execDetached(command);
+        if (screenshotAction === ScreenshotAction.Action.Copy || screenshotAction === ScreenshotAction.Action.Edit) {
+            Audio.suppressZeldaSfx("copy", 700);
+            Audio.playZeldaSfx("menu-close", 0.55, 250);
+        }
         if (root.action == RegionSelection.SnipAction.Record || root.action == RegionSelection.SnipAction.RecordWithSound) {
             root.phase = RegionSelection.Phase.Post
             root.selectionMode = RegionSelection.SelectionMode.RectCorners

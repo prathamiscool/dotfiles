@@ -1,6 +1,7 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
 import qs.modules.common
+import qs.modules.common.functions
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
@@ -118,7 +119,42 @@ Singleton {
         }
     }
 
+    readonly property string zeldaSfxScript: FileUtils.trimFileProtocol(`${Directories.scriptPath}/zelda-sfx.sh`)
+    readonly property double _zeldaReadyAt: Date.now() + 2000
+    property var _zeldaLastPlayed: ({})
+    property var _zeldaSuppressedUntil: ({})
+
+    function suppressZeldaSfx(name, durationMs = 600) {
+        if (!name) return;
+        root._zeldaSuppressedUntil[name] = Date.now() + durationMs;
+    }
+
+    function playZeldaSfx(name, volume = 0.55, debounceMs = 0) {
+        if (!name) return;
+        const now = Date.now();
+        if (now < root._zeldaReadyAt) return;
+        if ((root._zeldaSuppressedUntil[name] ?? 0) > now) return;
+        if (debounceMs > 0) {
+            const prev = root._zeldaLastPlayed[name] ?? 0;
+            if (now - prev < debounceMs) return;
+        }
+        root._zeldaLastPlayed[name] = now;
+        Quickshell.execDetached([root.zeldaSfxScript, name, String(volume)]);
+    }
+
     function playSystemSound(soundName) {
+        const zeldaMap = {
+            "dialog-warning": "battery-low",
+            "suspend-error": "battery-low",
+            "complete": "cmd-success",
+            "power-plug": "menu-close",
+            "power-unplug": "menu-close",
+            "alarm-clock-elapsed": "cmd-success",
+        };
+        if (zeldaMap[soundName]) {
+            root.playZeldaSfx(zeldaMap[soundName], 0.65, 150);
+            return;
+        }
         const ogaPath = `/usr/share/sounds/${root.audioTheme}/stereo/${soundName}.oga`;
         const oggPath = `/usr/share/sounds/${root.audioTheme}/stereo/${soundName}.ogg`;
 
@@ -139,5 +175,27 @@ Singleton {
             oggPath
         ];
         Quickshell.execDetached(command);
+    }
+
+    Connections {
+        target: sink?.audio ?? null
+        property bool _volInit: false
+        property real _prevVol: 0
+        function onVolumeChanged() {
+            const v = sink.audio.volume;
+            if (isNaN(v) || v === undefined || v === null) {
+                _volInit = false;
+                return;
+            }
+            if (!_volInit) {
+                _prevVol = v;
+                _volInit = true;
+                return;
+            }
+            if (Math.abs(v - _prevVol) >= 0.005) {
+                _prevVol = v;
+                root.playZeldaSfx("volume-step", 0.35, 60);
+            }
+        }
     }
 }

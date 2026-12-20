@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import qs.modules.common
 import qs.modules.common.functions
+import qs.services
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -250,6 +251,7 @@ Singleton {
 
         function update(): void {
             root.refresh()
+            Audio.playZeldaSfx("copy", 0.35, 180)
         }
     }
 }

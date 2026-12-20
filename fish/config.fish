@@ -12,6 +12,18 @@ if status is-interactive
     if test "$TERM" = "xterm-kitty"
         alias ssh 'kitten ssh'
     end
+
+    # Zelda SFX when a long command finishes cleanly (>= 3.5s)
+    function __zelda_cmd_sfx --on-event fish_postexec
+        set -l st $status
+        if test $st -eq 0 -a "$CMD_DURATION" -ge 3500
+            "$HOME/.config/quickshell/end4-pC/scripts/zelda-sfx.sh" cmd-success 0.65 >/dev/null 2>&1 &
+            disown 2>/dev/null
+        else if test $st -ne 0 -a "$CMD_DURATION" -ge 3500
+            "$HOME/.config/quickshell/end4-pC/scripts/zelda-sfx.sh" notify-error 0.65 >/dev/null 2>&1 &
+            disown 2>/dev/null
+        end
+    end
 end
 starship init fish | source
 

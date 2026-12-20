@@ -37,10 +37,12 @@ Scope {
         if (Persistent.states.record.enable) {
             const saveDir = Config.options.screenSnip.savePath !== "" ? Config.options.screenSnip.savePath : "";
             if (saveDir !== "") {
-                const cmd = `mkdir -p '${saveDir}' && filePath="${saveDir}/screenshot-$(date '+%Y-%m-%d_%H.%M.%S').png" && grim -g "$(slurp)" "$filePath" && cat "$filePath" | wl-copy --type image/png && notify-send "Screenshot Saved" "Saved to $filePath" -a "Screen Snip" -i "image-x-generic"`;
+                const cmd = `mkdir -p '${saveDir}' && filePath="${saveDir}/screenshot-$(date '+%Y-%m-%d_%H.%M.%S').png" && grim -g "$(slurp)" "$filePath" && cat "$filePath" | wl-copy --type image/png && ('${Audio.zeldaSfxScript}' menu-close 0.55 >/dev/null 2>&1 &) && notify-send "Screenshot Saved" "Saved to $filePath" -a "Screen Snip" -i "image-x-generic"`;
+                Audio.suppressZeldaSfx("copy", 5000);
                 Quickshell.execDetached(["bash", "-c", cmd]);
             } else {
-                const cmd = `grim -g "$(slurp)" - | wl-copy --type image/png && notify-send "Screenshot Copied" "Copied to clipboard" -a "Screen Snip" -i "image-x-generic"`;
+                const cmd = `grim -g "$(slurp)" - | wl-copy --type image/png && ('${Audio.zeldaSfxScript}' menu-close 0.55 >/dev/null 2>&1 &) && notify-send "Screenshot Copied" "Copied to clipboard" -a "Screen Snip" -i "image-x-generic"`;
+                Audio.suppressZeldaSfx("copy", 5000);
                 Quickshell.execDetached(["bash", "-c", cmd]);
             }
             return;

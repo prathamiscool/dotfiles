@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import qs.modules.common
+import qs.services
 import qs
 import QtQuick
 import Quickshell
@@ -185,6 +186,24 @@ Singleton {
                 root.unread++;
             }
             root.notify(newNotifObject);
+            if (!root.popupInhibited) {
+                const app = (newNotifObject.appName || "").toLowerCase();
+                const summary = (newNotifObject.summary || "").toLowerCase();
+                const body = (newNotifObject.body || "").toLowerCase();
+                const isSaveNotif = app === "neovim" && summary.endsWith(" saved");
+                const isBatteryAlert = app === "shell" && (summary.includes("low battery") || summary === "battery full");
+                const isScreenshot = app === "screen snip" && summary.startsWith("screenshot ");
+                if (!isSaveNotif && !isBatteryAlert && !isScreenshot) {
+                    const looksError = /\b(error|failed|failure|fatal)\b/.test(summary + " " + body);
+                    if (newNotifObject.urgency === "critical") {
+                        Audio.playZeldaSfx(looksError ? "notify-error" : "notify-urgent", 0.72, 150);
+                    } else if (looksError) {
+                        Audio.playZeldaSfx("notify-error", 0.65, 150);
+                    } else {
+                        Audio.playZeldaSfx("notify-normal", 0.60, 120);
+                    }
+                }
+            }
             // console.log(notifToString(newNotifObject));
             notifFileView.setText(stringifyList(root.list));
         }
