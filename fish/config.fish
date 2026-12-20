@@ -1,5 +1,17 @@
 if status is-interactive
     # Commands to run in interactive sessions can go here
+    set fish_greeting
+    if test -f ~/.local/state/quickshell/user/generated/terminal/sequences.txt
+        cat ~/.local/state/quickshell/user/generated/terminal/sequences.txt
+    end
+    alias clear "printf '\033[2J\033[3J\033[1;1H'"
+    alias q 'qs -c end4-pC'
+    if test "$TERM" != "linux" && type -q eza
+        alias ls 'eza --icons=auto'
+    end
+    if test "$TERM" = "xterm-kitty"
+        alias ssh 'kitten ssh'
+    end
 end
 starship init fish | source
 
