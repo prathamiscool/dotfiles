@@ -18,6 +18,7 @@ Item {
     property bool fullscreenSurface: false
     property real tintStrength: 0.78
     property real hazeOverride: 5.0
+    property bool musicFlow: false
     property real flareLeft: 0
     property real flareRight: 0
     property real hangLeft: 0
@@ -222,6 +223,28 @@ Item {
                 edge: root.edge
                 trackX: wallpaperImage.x
                 trackY: wallpaperImage.y
+            }
+
+            ShaderEffect {
+                id: menuStripeFlow
+                anchors.fill: parent
+                visible: root.musicFlow && GlobalStates.stripeShaderFade > 0.002 && width > 0 && height > 0
+                opacity: 0.48
+                blending: true
+
+                property real time: GlobalStates.stripeShaderTime
+                property real fade: GlobalStates.stripeShaderFade
+                property real audioEnergy: GlobalStates.stripeAudioEnergy
+                property real audioBeat: GlobalStates.stripeAudioBeat
+                property vector4d radii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
+                property vector2d size: Qt.vector2d(width, height)
+                property vector2d screenPos: Qt.vector2d(-wallpaperImage.x, -wallpaperImage.y)
+                property color baseColor: Appearance.colors.colCompPrimaryContainer
+                property color color1: Appearance.colors.colCompPrimary
+                property color color2: Appearance.colors.colCompSecondary
+                property color color3: Appearance.colors.colCompTertiary
+
+                fragmentShader: Qt.resolvedUrl("shaders/stripeMesh.frag.qsb")
             }
         }
     }

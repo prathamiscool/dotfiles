@@ -95,6 +95,7 @@ Item {
             cardRadius: parent?.radius ?? 0
             tint: parent?.color ?? 'transparent'
             tintStrength: 0.82
+            musicFlow: true
         }
         radius: Appearance.rounding.normal
         color: Appearance.colors.colBackgroundSurfaceContainer

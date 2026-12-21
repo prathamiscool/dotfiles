@@ -197,6 +197,7 @@ Item { // Wrapper
             cardRadius: parent?.radius ?? 0
             tint: parent?.color ?? 'transparent'
             tintStrength: 0.82
+            musicFlow: true
         }
         anchors {
             top: parent.top

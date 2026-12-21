@@ -109,6 +109,7 @@ Item {
         glassEnabled: barBackground.fill.a > 0
         cardRadius: barBackground.radius
         tint: barBackground.fill
+        musicFlow: true
     }
 
     // center-only
@@ -169,6 +170,7 @@ Item {
             bottomLeftRadius: parent && parent.bottomLeftRadius >= 0 ? parent.bottomLeftRadius : cardRadius
             bottomRightRadius: parent && parent.bottomRightRadius >= 0 ? parent.bottomRightRadius : cardRadius
             tint: parent?.fill ?? 'transparent'
+            musicFlow: true
         }
         visible: centerOnly && Config.options.bar.showBackground && Config.options.bar.cornerStyle !== 2 
         anchors.verticalCenter: parent.verticalCenter
@@ -253,6 +255,7 @@ Item {
                     bottomLeftRadius: parent && parent.bottomLeftRadius >= 0 ? parent.bottomLeftRadius : cardRadius
                     bottomRightRadius: parent && parent.bottomRightRadius >= 0 ? parent.bottomRightRadius : cardRadius
                     tint: parent?.fill ?? 'transparent'
+                    musicFlow: true
                 }
                 visible: root.useTabWrapper && root.effectiveLeftLayout.length > 0
                 anchors.left: root.hasTabs ? parent.left : undefined
@@ -419,6 +422,7 @@ Item {
                     bottomLeftRadius: parent && parent.bottomLeftRadius >= 0 ? parent.bottomLeftRadius : cardRadius
                     bottomRightRadius: parent && parent.bottomRightRadius >= 0 ? parent.bottomRightRadius : cardRadius
                     tint: parent?.fill ?? 'transparent'
+                    musicFlow: true
                 }
                 visible: root.useTabWrapper && root.effectiveMiddleLayout.length > 0
                 anchors.centerIn: parent
@@ -565,6 +569,7 @@ Item {
                     bottomLeftRadius: parent && parent.bottomLeftRadius >= 0 ? parent.bottomLeftRadius : cardRadius
                     bottomRightRadius: parent && parent.bottomRightRadius >= 0 ? parent.bottomRightRadius : cardRadius
                     tint: parent?.fill ?? 'transparent'
+                    musicFlow: true
                 }
                 visible: root.useTabWrapper && root.effectiveRightLayout.length > 0
                 anchors.right: root.hasTabs ? parent.right : undefined

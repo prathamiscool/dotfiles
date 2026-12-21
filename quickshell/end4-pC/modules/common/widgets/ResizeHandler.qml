@@ -64,8 +64,12 @@ Canvas {
 
     MouseArea {
         id: resizeArea
-        anchors.fill: parent
-        anchors.margins: -6
+        // Confine hitbox to the visible bottom-right corner arc so right-aligned widget buttons stay clickable
+        x: 34
+        y: 34
+        width: 26
+        height: 26
+        enabled: !root.locked
         hoverEnabled: true
         cursorShape: root.resizeMode === "diagonal" ? Qt.SizeFDiagCursor : Qt.SizeHorCursor
         preventStealing: true

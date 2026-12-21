@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -149,6 +150,33 @@ Item {
             maskSource: root.useSineCookie ? sineCookieLoader.item : roundedPolygonCookieLoader.item
             z: 0
             visible: root.blurWidgets
+        }
+
+        ShaderEffect {
+            id: cookieStripeSource
+            anchors.fill: parent
+            visible: false
+
+            property real time: GlobalStates.stripeShaderTime
+            property real fade: GlobalStates.stripeShaderFade
+            property real audioEnergy: GlobalStates.stripeAudioEnergy
+            property real audioBeat: GlobalStates.stripeAudioBeat
+            property vector4d radii: Qt.vector4d(0, 0, 0, 0)
+            property vector2d size: Qt.vector2d(width, height)
+            property vector2d screenPos: Qt.vector2d(root.originX + root.x, root.originY + root.y)
+            property color baseColor: Appearance.colors.colCompPrimaryContainer
+            property color color1: Appearance.colors.colCompPrimary
+            property color color2: Appearance.colors.colCompSecondary
+            property color color3: Appearance.colors.colCompTertiary
+
+            fragmentShader: Qt.resolvedUrl("../../../../common/widgets/shaders/stripeMesh.frag.qsb")
+        }
+        OpacityMask {
+            anchors.fill: parent
+            source: cookieStripeSource
+            maskSource: root.useSineCookie ? sineCookieLoader.item : roundedPolygonCookieLoader.item
+            z: 1
+            visible: GlobalStates.stripeShaderFade > 0.002
         }
     }
 

@@ -84,6 +84,49 @@ Singleton {
     }
     property Item currentPageInstance: null
     property list<real> visualizerPoints: []
+    readonly property bool musicPlaying: MprisController.isPlaying
+    property real stripeShaderTime: 0
+    property real stripeAudioBass: 0
+    property real stripeAudioEnergy: 0
+    property real stripeAudioBeat: 0
+    property real _stripeBassAvg: 0
+    property real stripeShaderFade: musicPlaying ? 1 : 0
+    Behavior on stripeShaderFade {
+        NumberAnimation { duration: 1100; easing.type: Easing.InOutSine }
+    }
+    FrameAnimation {
+        running: root.stripeShaderFade > 0.002
+        onTriggered: {
+            const dt = Math.min(frameTime, 0.05);
+            const pts = root.visualizerPoints;
+            let bassSum = 0;
+            let bassCount = 0;
+            let energySum = 0;
+            let energyCount = 0;
+            if (pts && pts.length > 0) {
+                const bEnd = Math.min(6, pts.length);
+                for (let i = 0; i < bEnd; i++) {
+                    bassSum += pts[i];
+                    bassCount++;
+                }
+                const eEnd = Math.min(32, pts.length);
+                for (let i = 0; i < eEnd; i++) {
+                    energySum += pts[i];
+                    energyCount++;
+                }
+            }
+            const bassRaw = bassCount > 0 ? Math.min(1, (bassSum / bassCount) / 620) : 0;
+            const energyRaw = energyCount > 0 ? Math.min(1, (energySum / energyCount) / 520) : 0;
+            root.stripeAudioBass += (bassRaw - root.stripeAudioBass) * Math.min(1, dt * 10);
+            root.stripeAudioEnergy += (energyRaw - root.stripeAudioEnergy) * Math.min(1, dt * 8);
+            root._stripeBassAvg += (bassRaw - root._stripeBassAvg) * Math.min(1, dt * 1.8);
+            if (bassRaw > root._stripeBassAvg * 1.25 + 0.04 && bassRaw > 0.20) {
+                root.stripeAudioBeat = Math.min(1, root.stripeAudioBeat + (bassRaw - root._stripeBassAvg) * 1.8);
+            }
+            root.stripeAudioBeat *= Math.exp(-dt * 4.5);
+            root.stripeShaderTime += dt * (0.09 + 0.42 * root.stripeAudioEnergy + 0.35 * root.stripeAudioBeat);
+        }
+    }
     property bool desktopWidgetKeyboardFocus: false
     property bool desktopMenuOpen: false
     property var desktopMenuScreen: null

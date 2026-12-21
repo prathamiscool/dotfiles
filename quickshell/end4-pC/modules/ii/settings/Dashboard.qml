@@ -22,6 +22,7 @@ Scope {
                 anchors.fill: parent
                 tint: Appearance.colors.colUiBackground
                 tintStrength: 0.82
+                musicFlow: true
             }
 
             implicitWidth: 1100

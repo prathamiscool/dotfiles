@@ -86,6 +86,7 @@ Scope {
                 cardRadius: parent?.radius ?? 0
                 tint: parent?.color ?? 'transparent'
                 tintStrength: 0.82
+                musicFlow: true
             }
             width: Config.options.settings.style === "minimal" ? Math.min(parent.width - 70, 980 * sizeScale) : Math.min(parent.width - 80, 980 * sizeScale)
             height: Math.min(parent.height - 80, 665 * sizeScale)

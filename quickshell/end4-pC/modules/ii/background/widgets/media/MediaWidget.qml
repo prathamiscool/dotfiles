@@ -90,16 +90,27 @@ AbstractBackgroundWidget {
         if (root.artUrl.startsWith("data:")) return root.artUrl
         if (root.artUrl.startsWith("file:/")) return root.artUrl
         if (root.artUrl.startsWith("/")) return "file://" + root.artUrl
-        if (!root.downloaded) return ""
-        return Qt.resolvedUrl(artFilePath)
+        if (root.downloaded) return Qt.resolvedUrl("file://" + artFilePath)
+        // Stream remote URL immediately while local cache download finishes
+        return root.artUrl
     }
 
     implicitHeight: card.implicitHeight
     implicitWidth: card.implicitWidth
 
+    Component.onCompleted: updateArt()
+    onArtUrlChanged: updateArt()
     onArtFilePathChanged: updateArt()
 
+    Timer {
+        id: artRetryTimer
+        interval: 600
+        repeat: false
+        onTriggered: root.updateArt()
+    }
+
     function updateArt() {
+        artRetryTimer.stop()
         if (!root.artUrl || root.artUrl.length === 0) {
             root.downloaded = false
             return
@@ -109,9 +120,16 @@ AbstractBackgroundWidget {
             return
         }
         if (root.artUrl.startsWith("http://") || root.artUrl.startsWith("https://")) {
-            coverArtDownloader.targetFile = root.artUrl
-            coverArtDownloader.artFilePath = root.artFilePath
+            const dest = root.artFilePath
+            const url = root.artUrl
             root.downloaded = false
+            coverArtDownloader.running = false
+            coverArtDownloader.artFilePath = dest
+            coverArtDownloader.command = [
+                "bash", "-c",
+                "mkdir -p \"$(dirname \"$2\")\"; [ -s \"$2\" ] || (curl -fsSL --max-time 8 \"$1\" -o \"$2.tmp\" && mv \"$2.tmp\" \"$2\")",
+                "_", url, dest
+            ]
             coverArtDownloader.running = true
         } else {
             root.downloaded = true
@@ -122,8 +140,13 @@ AbstractBackgroundWidget {
         id: coverArtDownloader
         property string targetFile: root.artUrl ?? ""
         property string artFilePath: root.artFilePath
-        command: ["bash", "-c", `[ -f ${artFilePath} ] || curl -sSL '${targetFile}' -o '${artFilePath}'`]
-        onExited: { root.downloaded = true }
+        onExited: (exitCode) => {
+            if (exitCode === 0) {
+                root.downloaded = true
+            } else {
+                artRetryTimer.restart()
+            }
+        }
     }
 
     StyledRectangularShadow {
@@ -697,8 +720,8 @@ AbstractBackgroundWidget {
                                     colBackground: "transparent"
                                     colBackgroundHover: Appearance.colors.colPrimaryContainerHover
                                     colRipple: Appearance.colors.colPrimaryContainerActive
-                                    downAction: () => root.currentPlayer?.next()
-                                    altAction: () => root.currentPlayer?.previous()
+                                    downAction: () => MprisController.next()
+                                    altAction: () => MprisController.previous()
 
                                     MaterialSymbol {
                                         anchors.centerIn: parent

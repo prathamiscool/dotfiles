@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import qs.modules.common
 import qs.modules.common.functions
 
@@ -14,9 +15,10 @@ Rectangle {
     readonly property bool glassActive: root.glass && Config.options.background.widgets.glass.enable
 
     radius: Appearance.rounding?.verylarge ?? 30
-    color: root.glassActive ? "transparent" : Appearance.colors.colCompPrimaryContainer
+    property real fadeRatio: GlobalStates.stripeShaderFade
+    color: root.glassActive ? "transparent" : root.tint
     border.width: root.glassActive ? 1 : 0
-    border.color: root.glassActive ? ColorUtils.transparentize(root.glassBorder, 0.55) : "transparent"
+    border.color: root.glassActive ? ColorUtils.transparentize(root.glassBorder, 0.45) : "transparent"
 
     StyledRectangularShadow {
         target: root
@@ -25,19 +27,43 @@ Rectangle {
     }
 
     FrostedGlass {
+        z: -1
         anchors.fill: parent
         blurSource: root.widget.wallpaperItem
         cardRadius: root.radius
         preferLocalTint: true
-        tint: ColorUtils.mix(root.tint, Appearance.colors.colLayer0, 0.30)
-        tintOpacity: 0.45
-        opacity: 0.58
+        tint: ColorUtils.mix(root.tint, Appearance.colors.colLayer0, 0.22)
+        tintOpacity: 0.40
+        opacity: 0.50 - 0.14 * root.fadeRatio
         trackX: root.widget.x + root.x
         trackY: root.widget.y + root.y
         visible: root.glassActive
     }
 
+    ShaderEffect {
+        id: stripeFlow
+        z: -1
+        anchors.fill: parent
+        visible: root.fadeRatio > 0.002 && width > 0 && height > 0
+        blending: true
+
+        property real time: GlobalStates.stripeShaderTime
+        property real fade: root.fadeRatio
+        property real audioEnergy: GlobalStates.stripeAudioEnergy
+        property real audioBeat: GlobalStates.stripeAudioBeat
+        property vector4d radii: Qt.vector4d(root.radius, root.radius, root.radius, root.radius)
+        property vector2d size: Qt.vector2d(width, height)
+        property vector2d screenPos: Qt.vector2d((root.widget?.x ?? 0) + root.x, (root.widget?.y ?? 0) + root.y)
+        property color baseColor: root.tint
+        property color color1: Appearance.colors.colCompPrimary
+        property color color2: Appearance.colors.colCompSecondary
+        property color color3: Appearance.colors.colCompTertiary
+
+        fragmentShader: Qt.resolvedUrl("shaders/stripeMesh.frag.qsb")
+    }
+
     FastBlurred {
+        z: -1
         anchors.fill: parent
         anchors.margins: root.blurred ? -1 : 0
         blurSource: root.widget.wallpaperItem

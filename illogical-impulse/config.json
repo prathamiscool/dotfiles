@@ -125,7 +125,7 @@
         "splitSide": "left",
         "thumbnailPath": "",
         "wallpaperAnimation": "magic",
-        "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_4deo7o.jpg",
+        "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_qdz3wr.png",
         "widgets": {
             "blurRadius": 32,
             "blurWidgets": false,
@@ -322,7 +322,7 @@
                 "sizeMode": "1x3",
                 "x": 36,
                 "y": 36,
-                "z": 3
+                "z": 5
             },
             "worldClock": {
                 "clockCount": 4,

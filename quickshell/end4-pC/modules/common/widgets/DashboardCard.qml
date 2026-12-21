@@ -22,9 +22,18 @@ Rectangle {
     property real offsetX: travelX
     property real offsetY: travelY
 
-    readonly property bool glassDimmed: Config.options.background.widgets.glass.enable && Qt.colorEqual(tint, Appearance.colors.colLayer1)
+    readonly property bool glassEnabled: Config.options.background.widgets.glass.enable
+    readonly property bool glassDimmed: glassEnabled && Qt.colorEqual(tint, Appearance.colors.colLayer1)
 
-    color: blurSource ? "transparent" : glassDimmed ? ColorUtils.applyAlpha(ColorUtils.mix(tint, "#000000", 0.5), 0.6) : tint
+    color: blurSource
+        ? "transparent"
+        : glassDimmed
+            ? ColorUtils.applyAlpha(ColorUtils.mix(tint, "#000000", 0.5), 0.56)
+            : glassEnabled
+                ? ColorUtils.applyAlpha(ColorUtils.mix(tint, "#000000", 0.35), 0.52)
+                : tint
+    border.width: (!blurSource && glassEnabled) ? 1 : 0
+    border.color: (!blurSource && glassEnabled) ? ColorUtils.transparentize(Appearance.colors.colOnSurface, 0.85) : "transparent"
     radius: cardRadius
 
     transformOrigin: Item.Center

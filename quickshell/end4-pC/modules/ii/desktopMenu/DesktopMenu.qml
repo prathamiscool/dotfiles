@@ -156,6 +156,7 @@ Scope {
                             cardRadius: parent.radius
                             tint: parent.color
                             tintStrength: 0.82
+                            musicFlow: true
                         }
 
                         Carousel {
@@ -216,6 +217,7 @@ Scope {
                                     bottomRightRadius: menuRow.bottomRightRadius
                                     tint: menuRow.color
                                     tintStrength: 0.82
+                                    musicFlow: true
                                 }
 
                                 RippleButton {

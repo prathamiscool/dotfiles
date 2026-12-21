@@ -37,7 +37,6 @@ AbstractBackgroundWidget {
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         widget: root
-        color: statCard.bgColor
         tint: statCard.bgColor
         glassBorder: statCard.shapeColor
 
