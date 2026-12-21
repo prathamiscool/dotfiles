@@ -223,8 +223,8 @@ Variants {
                 mipmap: true
                 smooth: true
                 layer.enabled: true
-                visible: !bgRoot.videoRevealed
-                opacity: bgRoot.videoRevealed ? 0 : 1
+                visible: !bgRoot.videoRevealed && GlobalStates.extraTrippyWallpaperFade < 0.998
+                opacity: (bgRoot.videoRevealed ? 0 : 1) * (1 - GlobalStates.extraTrippyWallpaperFade)
             }
 
             StyledImage {
@@ -238,9 +238,10 @@ Variants {
                 asynchronous: true
                 layer.enabled: bgRoot.wallpaperIsVideo ? false : true
                 visible: !blurLoader.active && !bgRoot.videoRevealed
+                    && GlobalStates.extraTrippyWallpaperFade < 0.998
                     && (bgRoot.wallpaperAnimation === "" || bgRoot.transitionProgress >= 1.0)
                     && !centeredWallpaper.centeredHidesFullWallpaper
-                opacity: centeredWallpaper.centeredFullWallpaperOpacity()
+                opacity: centeredWallpaper.centeredFullWallpaperOpacity() * (1 - GlobalStates.extraTrippyWallpaperFade)
                 onStatusChanged: {
                     if (status === Image.Ready && bgRoot.transitionPending) {
                         bgRoot.transitionPending = false
@@ -278,6 +279,43 @@ Variants {
                     onTriggered: transitionEffect.time += interval / 1000.0
                 }
                 onVisibleChanged: if (!visible) transitionEffect.time = 0.0
+            }
+
+            // Extra Trippy mode: full wallpaper becomes the live instrument-synced Stripe shader itself
+            Item {
+                id: extraTrippyStage
+                anchors.fill: parent
+                visible: GlobalStates.extraTrippyWallpaperFade > 0.002 && !blurLoader.active
+                opacity: GlobalStates.extraTrippyWallpaperFade
+                layer.enabled: GlobalStates.extraTrippyWallpaperFade > 0.5 && !blurLoader.active
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: CF.ColorUtils.mix(Appearance.colors.colLayer0, "#05070e", 0.72)
+                }
+
+                ShaderEffect {
+                    id: extraTrippyWallpaperShader
+                    anchors.fill: parent
+                    visible: width > 0 && height > 0
+                    blending: true
+
+                    property real time: GlobalStates.stripeShaderTime
+                    property real fade: 1.0
+                    property real audioEnergy: GlobalStates.stripeAudioEnergy
+                    property real audioBeat: GlobalStates.stripeAudioBeat
+                    property real audioCentroid: GlobalStates.stripeAudioCentroid
+                    property vector4d audioBands: GlobalStates.stripeAudioBands
+                    property vector4d radii: Qt.vector4d(0, 0, 0, 0)
+                    property vector2d size: Qt.vector2d(width, height)
+                    property vector2d screenPos: Qt.vector2d(0, 0)
+                    property color baseColor: Appearance.colors.colCompPrimaryContainer
+                    property color color1: Appearance.colors.colCompPrimary
+                    property color color2: Appearance.colors.colCompSecondary
+                    property color color3: Appearance.colors.colCompTertiary
+
+                    fragmentShader: Qt.resolvedUrl("../../common/widgets/shaders/stripeMesh.frag.qsb")
+                }
             }
 
             Loader {
@@ -418,7 +456,9 @@ Variants {
 
                 WidgetsLoader {
                     screen: bgRoot.screen
-                    wallpaperItem: Collage.enabled && collageLoader.item ? collageLoader.item : wallpaper
+                    wallpaperItem: Collage.enabled && collageLoader.item
+                        ? collageLoader.item
+                        : (GlobalStates.extraTrippyWallpaperFade > 0.5 && !blurLoader.active ? extraTrippyStage : wallpaper)
                     wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
                 }
             }

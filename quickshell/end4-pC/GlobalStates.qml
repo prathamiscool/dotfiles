@@ -96,15 +96,19 @@ Singleton {
     property real stripeAudioEnergy: 0
     property real stripeAudioBeat: 0
     property real _stripeBassAvg: 0
-    property real stripeShaderFade: (musicPlaying && musicShaderMode === "trippy") ? 1 : 0
+    property real stripeShaderFade: (musicPlaying && (musicShaderMode === "trippy" || musicShaderMode === "extraTrippy")) ? 1 : 0
+    property real extraTrippyWallpaperFade: musicShaderMode === "extraTrippy" ? 1 : 0
     Behavior on stripeShaderFade {
         NumberAnimation { duration: 1100; easing.type: Easing.InOutSine }
     }
+    Behavior on extraTrippyWallpaperFade {
+        NumberAnimation { duration: 900; easing.type: Easing.InOutSine }
+    }
     FrameAnimation {
-        running: root.stripeShaderFade > 0.002
+        running: root.stripeShaderFade > 0.002 || root.extraTrippyWallpaperFade > 0.002
         onTriggered: {
             const dt = Math.min(frameTime, 0.05);
-            const pts = root.visualizerPoints;
+            const pts = root.musicPlaying ? root.visualizerPoints : [];
             let bassSum = 0, bassN = 0;
             let midSum = 0, midN = 0;
             let presSum = 0, presN = 0;

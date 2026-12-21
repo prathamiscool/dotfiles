@@ -815,8 +815,8 @@ Item {
 
                 Rectangle {
                     id: musicShaderPill
-                    readonly property var modes: ["none", "aurora", "trippy"]
-                    readonly property var labels: [Translation.tr("None"), Translation.tr("Aurora"), Translation.tr("Trippy")]
+                    readonly property var modes: ["none", "aurora", "trippy", "extraTrippy"]
+                    readonly property var labels: [Translation.tr("None"), Translation.tr("Aurora"), Translation.tr("Trippy"), Translation.tr("Extra")]
                     readonly property int modeIdx: Math.max(0, modes.indexOf(Config.options.appearance.musicShaderMode ?? "trippy"))
 
                     implicitHeight: 38
@@ -824,10 +824,10 @@ Item {
                     radius: 19
                     color: ui.surface
                     border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.14)
+                    border.color: musicShaderPill.modeIdx === 3 ? ui.accent : Qt.rgba(1, 1, 1, 0.14)
 
                     function setIdx(idx) {
-                        const clamped = Math.max(0, Math.min(2, idx));
+                        const clamped = Math.max(0, Math.min(3, idx));
                         Config.options.appearance.musicShaderMode = modes[clamped];
                         root.forceActiveFocus();
                     }
@@ -838,14 +838,14 @@ Item {
                         spacing: 8
 
                         MaterialSymbol {
-                            text: musicShaderPill.modeIdx === 0 ? "blur_off" : (musicShaderPill.modeIdx === 1 ? "waves" : "auto_awesome")
+                            text: musicShaderPill.modeIdx === 0 ? "blur_off" : (musicShaderPill.modeIdx === 1 ? "waves" : (musicShaderPill.modeIdx === 2 ? "auto_awesome" : "flare"))
                             iconSize: 18
-                            color: musicShaderPill.modeIdx === 2 ? ui.accent : ui.fgSurface
+                            color: musicShaderPill.modeIdx >= 2 ? ui.accent : ui.fgSurface
                         }
 
                         Item {
                             id: shaderSliderWrap
-                            implicitWidth: 156
+                            implicitWidth: 204
                             implicitHeight: 30
 
                             // Background track
@@ -864,19 +864,19 @@ Item {
                                 Rectangle {
                                     height: parent.height
                                     radius: 3
-                                    width: musicShaderPill.modeIdx === 0 ? 0 : (musicShaderPill.modeIdx === 1 ? parent.width * 0.5 : parent.width)
+                                    width: parent.width * (musicShaderPill.modeIdx / 3.0)
                                     color: ui.accent
                                     Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                                 }
 
                                 Repeater {
-                                    model: 3
+                                    model: 4
                                     delegate: Rectangle {
                                         required property int index
                                         width: 6
                                         height: 6
                                         radius: 3
-                                        x: (shaderTrack.width - width) * (index / 2.0)
+                                        x: (shaderTrack.width - width) * (index / 3.0)
                                         color: index <= musicShaderPill.modeIdx ? ui.fgContainer : Qt.rgba(1, 1, 1, 0.35)
                                     }
                                 }
@@ -886,7 +886,7 @@ Item {
                                     height: 14
                                     radius: 7
                                     anchors.verticalCenter: parent.verticalCenter
-                                    x: (shaderTrack.width - width) * (musicShaderPill.modeIdx / 2.0)
+                                    x: (shaderTrack.width - width) * (musicShaderPill.modeIdx / 3.0)
                                     color: ui.accent
                                     border.width: 2
                                     border.color: ui.fgContainer
@@ -901,11 +901,11 @@ Item {
                                 anchors.bottomMargin: 1
 
                                 Repeater {
-                                    model: 3
+                                    model: 4
                                     delegate: StyledText {
                                         required property int index
-                                        width: shaderSliderWrap.width / 3
-                                        horizontalAlignment: index === 0 ? Text.AlignLeft : (index === 2 ? Text.AlignRight : Text.AlignHCenter)
+                                        width: shaderSliderWrap.width / 4
+                                        horizontalAlignment: index === 0 ? Text.AlignLeft : (index === 3 ? Text.AlignRight : Text.AlignHCenter)
                                         text: musicShaderPill.labels[index]
                                         font.pixelSize: Math.max(9, Appearance.font.pixelSize.smaller - 1)
                                         font.weight: musicShaderPill.modeIdx === index ? Font.Bold : Font.Normal
@@ -919,7 +919,7 @@ Item {
                                 cursorShape: Qt.PointingHandCursor
                                 function pickAt(mx) {
                                     const ratio = Math.max(0, Math.min(1, mx / width));
-                                    musicShaderPill.setIdx(Math.round(ratio * 2));
+                                    musicShaderPill.setIdx(Math.round(ratio * 3));
                                 }
                                 onPressed: mouse => pickAt(mouse.x)
                                 onPositionChanged: mouse => { if (pressed) pickAt(mouse.x); }

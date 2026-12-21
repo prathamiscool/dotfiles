@@ -39,7 +39,7 @@
             "preventBreezeOverride": true,
             "theme": "Tela"
         },
-        "musicShaderMode": "trippy",
+        "musicShaderMode": "extraTrippy",
         "palette": {
             "accentColor": "",
             "namedScheme": "",
