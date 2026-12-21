@@ -179,6 +179,7 @@ QtObject {
         "interface:Glass reset": { type: "action", run: () => resetGlass() },
         "interface:Glassy UI": { type: "switch", get: () => Config.options.background.widgets.glass.enable, set: v => { Config.options.background.widgets.glass.enable = v; } },
         "interface:Complementary wallpaper colors": { type: "switch", get: () => Config.options.appearance.useComplementaryColors, set: v => { Config.options.appearance.useComplementaryColors = v; } },
+        "interface:Music shader": { type: "select", get: () => Config.options.appearance.musicShaderMode, set: v => { Config.options.appearance.musicShaderMode = v; }, options: [{ displayName: Translation.tr("None"), icon: "blur_off", value: "none" }, { displayName: Translation.tr("Aurora"), icon: "waves", value: "aurora" }, { displayName: Translation.tr("Trippy"), icon: "auto_awesome", value: "trippy" }] },
         "desktop:Text enable": { type: "switch", get: () => Config.options.background.widgets.customText.enable, set: v => { Config.options.background.widgets.customText.enable = v; } },
         "desktop:Text shadow": { type: "switch", get: () => Config.options.background.widgets.customText.shadow, set: v => { Config.options.background.widgets.customText.shadow = v; } },
         "desktop:Text auto colors": { type: "switch", get: () => Config.options.background.widgets.customText.color === "", set: v => { Config.options.background.widgets.customText.color = v ? "" : "primary"; } },

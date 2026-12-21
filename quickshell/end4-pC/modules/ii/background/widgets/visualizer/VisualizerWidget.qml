@@ -31,6 +31,9 @@ AbstractBackgroundWidget {
     x: isRing ? targetX : 0
     y: isRing ? targetY : screenHeight - implicitHeight
     draggable: isRing && placementStrategy === "free" && !Config.options.background.widgetsLocked
+    pinnedBottom: !isRing
+    showSelectionBorder: isRing
+    acceptedButtons: isRing ? (Qt.LeftButton | Qt.RightButton) : Qt.NoButton
     hoverEnabled: isRing
 
     function restoreXYBinding() {
@@ -91,18 +94,20 @@ AbstractBackgroundWidget {
 
     VisualizerEngine {
         id: levelEngine
-        active: root.shaderStyle
+        active: root.shaderStyle && GlobalStates.musicShaderMode !== "none"
         sensitivity: root.configEntry.sensitivity ?? 1
     }
 
     Loader {
         anchors.fill: parent
+        visible: GlobalStates.musicShaderMode !== "none"
         active: root.style === "bars"
         sourceComponent: BarsVisualizer {}
     }
 
     Loader {
         anchors.fill: parent
+        visible: GlobalStates.musicShaderMode !== "none"
         active: root.shaderStyle
         sourceComponent: Item {
             // Ring: the cover is rendered into a texture so the shader gets it already cropped

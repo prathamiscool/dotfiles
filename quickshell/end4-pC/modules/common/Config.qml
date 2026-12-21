@@ -109,6 +109,7 @@ Singleton {
                 property string uiBackground: "themed"
                 property bool extraBackgroundTint: true
                 property bool useComplementaryColors: true
+                property string musicShaderMode: "trippy"
                 property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
                 property JsonObject icons: JsonObject {
                     property string theme: "Tela"

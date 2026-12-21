@@ -262,6 +262,9 @@ AbstractBackgroundWidget {
 
                         MouseArea {
                             anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            preventStealing: true
                             onClicked: root.currentPlayer?.togglePlaying()
                         }
                     }
@@ -404,6 +407,9 @@ AbstractBackgroundWidget {
 
                             MouseArea {
                                 anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                preventStealing: true
                                 onClicked: root.currentPlayer?.togglePlaying()
                             }
                         }
@@ -544,6 +550,9 @@ AbstractBackgroundWidget {
 
                         MouseArea {
                             anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            preventStealing: true
                             onClicked: root.currentPlayer?.togglePlaying()
                         }
                     }
@@ -882,6 +891,9 @@ AbstractBackgroundWidget {
 
                                 MouseArea {
                                     anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    preventStealing: true
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     onClicked: (mouse) => {
                                         if (mouse.button === Qt.RightButton) {

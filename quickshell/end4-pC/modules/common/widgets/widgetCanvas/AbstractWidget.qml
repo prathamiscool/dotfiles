@@ -20,14 +20,15 @@ MouseArea {
     property bool selected: false
     property bool groupDragActive: false
 
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    acceptedButtons: Qt.LeftButton
+    hoverEnabled: true
     drag.target: draggable ? dragProxy : undefined
-    cursorShape: (draggable && containsPress) ? Qt.ClosedHandCursor : draggable ? Qt.OpenHandCursor : Qt.ArrowCursor
+    cursorShape: (draggable && (containsPress || dragging)) ? Qt.ClosedHandCursor : draggable ? Qt.OpenHandCursor : Qt.ArrowCursor
 
     onPressed: (mouse) => {
         if (mouse.button !== Qt.LeftButton) return
         var canvas = findCanvas(root.parent)
-        if (canvas) {
+        if (canvas && !Config.options.background.widgetsLocked) {
             canvas.bringToFront(root)
             GlobalStates.desktopWidgetKeyboardFocus = true
             canvas.forceActiveFocus()
@@ -35,9 +36,8 @@ MouseArea {
     }
 
     onClicked: (mouse) => {
-        if (mouse.button === Qt.RightButton) {
-            Config.options.background.widgetsLocked = !Config.options.background.widgetsLocked
-        } else if (mouse.modifiers & Qt.ControlModifier) {
+        if (Config.options.background.widgetsLocked) return
+        if (mouse.modifiers & Qt.ControlModifier) {
             root.selected = !root.selected
         } else {
             var canvas = findCanvas(root.parent)

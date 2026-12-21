@@ -85,12 +85,13 @@ Singleton {
     property Item currentPageInstance: null
     property list<real> visualizerPoints: []
     readonly property bool musicPlaying: MprisController.isPlaying
+    readonly property string musicShaderMode: Config.options?.appearance?.musicShaderMode ?? "trippy"
     property real stripeShaderTime: 0
     property real stripeAudioBass: 0
     property real stripeAudioEnergy: 0
     property real stripeAudioBeat: 0
     property real _stripeBassAvg: 0
-    property real stripeShaderFade: musicPlaying ? 1 : 0
+    property real stripeShaderFade: (musicPlaying && musicShaderMode === "trippy") ? 1 : 0
     Behavior on stripeShaderFade {
         NumberAnimation { duration: 1100; easing.type: Easing.InOutSine }
     }

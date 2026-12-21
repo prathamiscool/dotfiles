@@ -813,6 +813,121 @@ Item {
                     }
                 }
 
+                Rectangle {
+                    id: musicShaderPill
+                    readonly property var modes: ["none", "aurora", "trippy"]
+                    readonly property var labels: [Translation.tr("None"), Translation.tr("Aurora"), Translation.tr("Trippy")]
+                    readonly property int modeIdx: Math.max(0, modes.indexOf(Config.options.appearance.musicShaderMode ?? "trippy"))
+
+                    implicitHeight: 38
+                    implicitWidth: shaderPillRow.implicitWidth + 20
+                    radius: 19
+                    color: ui.surface
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.14)
+
+                    function setIdx(idx) {
+                        const clamped = Math.max(0, Math.min(2, idx));
+                        Config.options.appearance.musicShaderMode = modes[clamped];
+                        root.forceActiveFocus();
+                    }
+
+                    RowLayout {
+                        id: shaderPillRow
+                        anchors.centerIn: parent
+                        spacing: 8
+
+                        MaterialSymbol {
+                            text: musicShaderPill.modeIdx === 0 ? "blur_off" : (musicShaderPill.modeIdx === 1 ? "waves" : "auto_awesome")
+                            iconSize: 18
+                            color: musicShaderPill.modeIdx === 2 ? ui.accent : ui.fgSurface
+                        }
+
+                        Item {
+                            id: shaderSliderWrap
+                            implicitWidth: 156
+                            implicitHeight: 30
+
+                            // Background track
+                            Rectangle {
+                                id: shaderTrack
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.topMargin: 5
+                                anchors.leftMargin: 10
+                                anchors.rightMargin: 10
+                                height: 6
+                                radius: 3
+                                color: Qt.rgba(1, 1, 1, 0.14)
+
+                                Rectangle {
+                                    height: parent.height
+                                    radius: 3
+                                    width: musicShaderPill.modeIdx === 0 ? 0 : (musicShaderPill.modeIdx === 1 ? parent.width * 0.5 : parent.width)
+                                    color: ui.accent
+                                    Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                }
+
+                                Repeater {
+                                    model: 3
+                                    delegate: Rectangle {
+                                        required property int index
+                                        width: 6
+                                        height: 6
+                                        radius: 3
+                                        x: (shaderTrack.width - width) * (index / 2.0)
+                                        color: index <= musicShaderPill.modeIdx ? ui.fgContainer : Qt.rgba(1, 1, 1, 0.35)
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 14
+                                    height: 14
+                                    radius: 7
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    x: (shaderTrack.width - width) * (musicShaderPill.modeIdx / 2.0)
+                                    color: ui.accent
+                                    border.width: 2
+                                    border.color: ui.fgContainer
+                                    Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                }
+                            }
+
+                            Row {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 1
+
+                                Repeater {
+                                    model: 3
+                                    delegate: StyledText {
+                                        required property int index
+                                        width: shaderSliderWrap.width / 3
+                                        horizontalAlignment: index === 0 ? Text.AlignLeft : (index === 2 ? Text.AlignRight : Text.AlignHCenter)
+                                        text: musicShaderPill.labels[index]
+                                        font.pixelSize: Math.max(9, Appearance.font.pixelSize.smaller - 1)
+                                        font.weight: musicShaderPill.modeIdx === index ? Font.Bold : Font.Normal
+                                        color: musicShaderPill.modeIdx === index ? ui.accent : ui.fgSurface
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                function pickAt(mx) {
+                                    const ratio = Math.max(0, Math.min(1, mx / width));
+                                    musicShaderPill.setIdx(Math.round(ratio * 2));
+                                }
+                                onPressed: mouse => pickAt(mouse.x)
+                                onPositionChanged: mouse => { if (pressed) pickAt(mouse.x); }
+                            }
+                        }
+                    }
+                }
+
                 RippleButton {
                     implicitHeight: 38
                     implicitWidth: wpBtnRow.implicitWidth + 24
