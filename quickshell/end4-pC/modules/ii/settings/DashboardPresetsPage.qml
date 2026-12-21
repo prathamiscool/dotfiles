@@ -288,6 +288,7 @@ Item {
                     anchors.fill: parent
                     glassEnabled: Config.options.background.widgets.glass.enable
                     cardRadius: parent.radius
+                    tintStrength: 0.80
                 }
 
                 RowLayout {

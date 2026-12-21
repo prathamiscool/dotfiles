@@ -224,14 +224,14 @@ AbstractBackgroundWidget {
                             text: "skip_previous"
                             iconSize: 16
                             fill: 1
-                            color: Appearance.colors.colPrimary
+                            color: Appearance.colors.colCompPrimary
                         }
                     }
 
                     MaterialShapeWrappedMaterialSymbol {
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompPrimary
+                        colSymbol: Appearance.colors.colCompOnAccent
                         text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                         iconSize: 18
                         fill: 1
@@ -257,7 +257,7 @@ AbstractBackgroundWidget {
                             text: "skip_next"
                             iconSize: 16
                             fill: 1
-                            color: Appearance.colors.colPrimary
+                            color: Appearance.colors.colCompPrimary
                         }
                     }
                 }
@@ -332,14 +332,14 @@ AbstractBackgroundWidget {
                             text: root.currentPlayer?.trackArtist ?? "Play"
                             font.pixelSize: Appearance.font.pixelSize.small
                             font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             elide: Text.ElideRight
                         }
                         StyledText {
                             Layout.fillWidth: true
                             text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             opacity: 0.6
                             elide: Text.ElideRight
                         }
@@ -366,14 +366,14 @@ AbstractBackgroundWidget {
                                 text: "skip_previous"
                                 iconSize: root.buttonIconSize - 2
                                 fill: 1
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                             }
                         }
 
                         MaterialShapeWrappedMaterialSymbol {
                             shape: MaterialShape.Shape.Cookie12Sided
-                            color: Appearance.colors.colPrimary
-                            colSymbol: Appearance.colors.colOnPrimary
+                            color: Appearance.colors.colCompPrimary
+                            colSymbol: Appearance.colors.colCompOnAccent
                             text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                             iconSize: root.buttonIconSize + 4
                             fill: 1
@@ -399,7 +399,7 @@ AbstractBackgroundWidget {
                                 text: "skip_next"
                                 iconSize: root.buttonIconSize - 2
                                 fill: 1
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                             }
                         }
                     }
@@ -471,14 +471,14 @@ AbstractBackgroundWidget {
                         text: root.currentPlayer?.trackArtist ?? "Play"
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.DemiBold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         elide: Text.ElideRight
                     }
                     StyledText {
                         Layout.fillWidth: true
                         text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                         font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         opacity: 0.65
                         elide: Text.ElideRight
                     }
@@ -506,14 +506,14 @@ AbstractBackgroundWidget {
                             text: "skip_previous"
                             iconSize: root.buttonIconSize - 2
                             fill: 1
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                         }
                     }
 
                     MaterialShapeWrappedMaterialSymbol {
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompPrimary
+                        colSymbol: Appearance.colors.colCompOnAccent
                         text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                         iconSize: root.buttonIconSize + 6
                         fill: 1
@@ -539,7 +539,7 @@ AbstractBackgroundWidget {
                             text: "skip_next"
                             iconSize: root.buttonIconSize - 2
                             fill: 1
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                         }
                     }
                 }
@@ -625,7 +625,7 @@ AbstractBackgroundWidget {
                                 text: root.currentPlayer?.trackArtist ?? "Play"
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.DemiBold
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 elide: Text.ElideRight
                             }
 
@@ -633,7 +633,7 @@ AbstractBackgroundWidget {
                                 Layout.fillWidth: true
                                 text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                                 font.pixelSize: Appearance.font.pixelSize.small
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.65
                                 elide: Text.ElideRight
                             }
@@ -646,9 +646,7 @@ AbstractBackgroundWidget {
                             implicitWidth: controlsRow.implicitWidth + 10
                             implicitHeight: root.buttonSize + 8
                             radius: Appearance.rounding?.full ?? 999
-                            color: Config.options.background.widgets.glass.enable
-                                ? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.55)
-                                : ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.9)
+                            color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.52 : 0.7)
 
                             RowLayout {
                                 id: controlsRow
@@ -660,7 +658,7 @@ AbstractBackgroundWidget {
                                     implicitHeight: root.buttonSize
                                     buttonRadius: Appearance.rounding?.full ?? 999
                                     colBackground: root.showLyrics
-                                        ? Appearance.colors.colPrimary
+                                        ? Appearance.colors.colCompPrimary
                                         : "transparent"
                                     colBackgroundHover: Appearance.colors.colPrimaryContainerHover
                                     colRipple: Appearance.colors.colPrimaryContainerActive
@@ -672,15 +670,15 @@ AbstractBackgroundWidget {
                                         iconSize: root.buttonIconSize
                                         fill: root.showLyrics ? 1 : 0
                                         color: root.showLyrics
-                                            ? Appearance.colors.colOnPrimary
-                                            : Appearance.colors.colOnPrimaryContainer
+                                            ? Appearance.colors.colCompOnAccent
+                                            : Appearance.colors.colCompText
                                     }
                                 }
 
                                 MaterialShapeWrappedMaterialSymbol {
                                     shape: MaterialShape.Shape.Cookie12Sided
-                                    color: Appearance.colors.colPrimary
-                                    colSymbol: Appearance.colors.colOnPrimary
+                                    color: Appearance.colors.colCompPrimary
+                                    colSymbol: Appearance.colors.colCompOnAccent
                                     text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                                     iconSize: root.buttonIconSize + 12
                                     fill: 1
@@ -707,7 +705,7 @@ AbstractBackgroundWidget {
                                         text: "skip_next"
                                         iconSize: root.buttonIconSize
                                         fill: 1
-                                        color: Appearance.colors.colOnPrimaryContainer
+                                        color: Appearance.colors.colCompText
                                     }
                                 }
                             }
@@ -728,8 +726,8 @@ AbstractBackgroundWidget {
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
                             GradientStop { position: 0.0; color: "transparent" }
-                            GradientStop { position: 0.2; color: Appearance.colors.colOnPrimaryContainer }
-                            GradientStop { position: 0.8; color: Appearance.colors.colOnPrimaryContainer }
+                            GradientStop { position: 0.2; color: Appearance.colors.colCompText }
+                            GradientStop { position: 0.8; color: Appearance.colors.colCompText }
                             GradientStop { position: 1.0; color: "transparent" }
                         }
                         opacity: 0.15
@@ -746,11 +744,11 @@ AbstractBackgroundWidget {
                         anchors.leftMargin: 16
                         anchors.rightMargin: 16
                         textAlignment: Text.AlignHCenter
-                        textColor: Appearance.colors.colOnPrimaryContainer
-                        activeColor: Appearance.colors.colPrimary
+                        textColor: Appearance.colors.colCompText
+                        activeColor: Appearance.colors.colCompPrimary
                         dimColor: Appearance.colors.colSubtext
-                        indicatorColor: Appearance.colors.colPrimary
-                        indicatorShapeColor: Appearance.colors.colOnPrimary
+                        indicatorColor: Appearance.colors.colCompPrimary
+                        indicatorShapeColor: Appearance.colors.colCompOnAccent
                     }
                 }
             }
@@ -817,7 +815,7 @@ AbstractBackgroundWidget {
                                 fill: 1
                                 text: "music_note"
                                 iconSize: 22
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 visible: root.displayedArtFilePath === ""
                             }
                         }
@@ -833,14 +831,14 @@ AbstractBackgroundWidget {
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.DemiBold
                                 font.italic: true
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 elide: Text.ElideRight
                             }
                             StyledText {
                                 Layout.fillWidth: true
                                 text: root.currentPlayer?.trackArtist ?? "Something"
                                 font.pixelSize: Appearance.font.pixelSize.smaller
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 opacity: 0.65
                                 elide: Text.ElideRight
                             }
@@ -852,8 +850,8 @@ AbstractBackgroundWidget {
 
                             MaterialShapeWrappedMaterialSymbol {
                                 shape: MaterialShape.Shape.Cookie12Sided
-                                color: Appearance.colors.colPrimary
-                                colSymbol: Appearance.colors.colOnPrimary
+                                color: Appearance.colors.colCompPrimary
+                                colSymbol: Appearance.colors.colCompOnAccent
                                 text: root.currentPlayer?.isPlaying ? "pause" : "play_arrow"
                                 iconSize: root.buttonIconSize + 10
                                 fill: 1
@@ -878,7 +876,7 @@ AbstractBackgroundWidget {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.88)
+                    color: ColorUtils.transparentize(Appearance.colors.colCompText, 0.88)
                     topLeftRadius: 0
                     topRightRadius: 0
                     bottomLeftRadius: card.radius
@@ -889,11 +887,11 @@ AbstractBackgroundWidget {
                         anchors.fill: parent
                         anchors.margins: 10
                         textAlignment: Text.AlignHCenter
-                        textColor: Appearance.colors.colOnPrimaryContainer
-                        activeColor: Appearance.colors.colPrimary
+                        textColor: Appearance.colors.colCompText
+                        activeColor: Appearance.colors.colCompPrimary
                         dimColor: Appearance.colors.colSubtext
-                        indicatorColor: Appearance.colors.colPrimary
-                        indicatorShapeColor: Appearance.colors.colOnPrimary
+                        indicatorColor: Appearance.colors.colCompPrimary
+                        indicatorShapeColor: Appearance.colors.colCompOnAccent
                     }
                 }
             }

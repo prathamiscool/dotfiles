@@ -94,6 +94,7 @@ Item {
             glassEnabled: (parent?.color.a ?? 0) > 0
             cardRadius: parent?.radius ?? 0
             tint: parent?.color ?? 'transparent'
+            tintStrength: 0.82
         }
         radius: Appearance.rounding.normal
         color: Appearance.colors.colBackgroundSurfaceContainer

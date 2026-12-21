@@ -20,9 +20,53 @@ Singleton {
         id: wallColorQuant
         property string wallpaperPath: Config.options.background.wallpaperPath
         property bool wallpaperIsVideo: wallpaperPath.endsWith(".mp4") || wallpaperPath.endsWith(".webm") || wallpaperPath.endsWith(".mkv") || wallpaperPath.endsWith(".avi") || wallpaperPath.endsWith(".mov")
-        source: Qt.resolvedUrl(wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath)
-        depth: 0 // 2^0 = 1 color
-        rescaleSize: 10
+        readonly property string rawSource: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath
+        source: rawSource.length > 0 ? Qt.resolvedUrl(rawSource.startsWith("/") ? ("file://" + rawSource) : rawSource) : ""
+        depth: 3 // 2^3 = 8 colors for rich multi-color extraction
+        rescaleSize: 64
+    }
+    function _complementaryColor(col, hueOffset, minSat, targetLight) {
+        const c = Qt.color(col);
+        const h = ((c.hslHue >= 0 ? c.hslHue : 0) + hueOffset) % 1.0;
+        const s = Math.max(c.hslSaturation, minSat);
+        return Qt.hsla(h, Math.min(1.0, s), targetLight, 1.0);
+    }
+    function _hueDistance(a, b) {
+        const ha = a.hslHue >= 0 ? a.hslHue : 0;
+        const hb = b.hslHue >= 0 ? b.hslHue : 0;
+        const d = Math.abs(ha - hb);
+        return Math.min(d, 1.0 - d);
+    }
+    readonly property var wallpaperComplements: {
+        // Always anchor picked[0] to the wallpaper's dominant matugen primary hue (e.g. red -> cyan),
+        // then pick 2 more distinct chromatic hues extracted directly from the wallpaper.
+        const dominant = Qt.color(m3colors.m3primary);
+        const picked = [dominant];
+
+        const raw = Array.from(wallColorQuant.colors ?? []);
+        const candidates = raw
+            .filter(c => c && c.hslSaturation >= 0.25 && c.hslLightness >= 0.14 && c.hslLightness <= 0.86)
+            .sort((a, b) => (b.hslSaturation * (1 - Math.abs(b.hslLightness - 0.5))) - (a.hslSaturation * (1 - Math.abs(a.hslLightness - 0.5))));
+
+        for (let i = 0; i < candidates.length && picked.length < 3; i++) {
+            const c = candidates[i];
+            if (picked.every(p => root._hueDistance(p, c) >= 0.10)) {
+                picked.push(c);
+            }
+        }
+        const fallbacks = [m3colors.m3tertiary, m3colors.m3secondary];
+        for (let i = 0; i < fallbacks.length && picked.length < 3; i++) {
+            let fb = Qt.color(fallbacks[i]);
+            if (!picked.every(p => root._hueDistance(p, fb) >= 0.08)) {
+                fb = Qt.hsla((((fb.hslHue >= 0 ? fb.hslHue : 0) + 0.14 * picked.length) % 1.0), Math.max(fb.hslSaturation, 0.60), 0.5, 1.0);
+            }
+            picked.push(fb);
+        }
+        return [
+            root._complementaryColor(picked[0], 0.50, 0.84, 0.56),
+            root._complementaryColor(picked[1], 0.50, 0.82, 0.55),
+            root._complementaryColor(picked[2], 0.50, 0.84, 0.58)
+        ];
     }
     property real wallpaperVibrancy: (wallColorQuant.colors[0]?.hslSaturation + wallColorQuant.colors[0]?.hslLightness) / 2
     property real autoBackgroundTransparency: { // y = 0.5768x^2 - 0.759x + 0.2896
@@ -33,7 +77,7 @@ Singleton {
     property real autoContentTransparency: 0.9
     property real backgroundTransparency: Config?.options.appearance.transparency.enable ? Config?.options.appearance.transparency.automatic ? autoBackgroundTransparency : Config?.options.appearance.transparency.backgroundTransparency : 0
     property real contentTransparency: Math.max(glassContentTransparency, Config?.options.appearance.transparency.automatic ? autoContentTransparency : Config?.options.appearance.transparency.contentTransparency)
-    readonly property real glassContentTransparency: Config?.options.background.widgets.glass.enable ? 0.6 : 0
+    readonly property real glassContentTransparency: Config?.options.background.widgets.glass.enable ? 0.15 : 0
     
     function getColorFromName(name) {
         switch (name) {
@@ -47,6 +91,7 @@ Singleton {
             case "layer0":             return colors.colLayer0
             case "layer1":             return colors.colLayer1
             case "layer0Border":       return colors.colLayer0Border
+            case "compGlass":          return colors.colCompPrimaryContainer
             case "black":              return "black"
             default:                   return colors.colPrimaryContainer
         }
@@ -220,6 +265,15 @@ Singleton {
         property color colErrorContainerHover: ColorUtils.mix(m3colors.m3errorContainer, m3colors.m3onErrorContainer, 0.90)
         property color colErrorContainerActive: ColorUtils.mix(m3colors.m3errorContainer, m3colors.m3onErrorContainer, 0.70)
         property color colOnErrorContainer: m3colors.m3onErrorContainer
+        // Extracted complementary wallpaper palette (shared across Aurora & desktop widgets)
+        readonly property color colCompPrimary: Qt.hsla(Math.max(root.wallpaperComplements[0].hslHue, 0), 0.82, 0.70, 1.0)
+        readonly property color colCompSecondary: Qt.hsla(Math.max(root.wallpaperComplements[1].hslHue, 0), 0.80, 0.70, 1.0)
+        readonly property color colCompTertiary: Qt.hsla(Math.max(root.wallpaperComplements[2].hslHue, 0), 0.82, 0.72, 1.0)
+        readonly property color colCompOnAccent: Qt.hsla(Math.max(root.wallpaperComplements[0].hslHue, 0), 0.45, 0.14, 1.0)
+        readonly property color colCompPrimaryContainer: Qt.hsla(Math.max(root.wallpaperComplements[0].hslHue, 0), 0.52, 0.22, 1.0)
+        readonly property color colCompSecondaryContainer: Qt.hsla(Math.max(root.wallpaperComplements[1].hslHue, 0), 0.48, 0.22, 1.0)
+        readonly property color colCompTertiaryContainer: Qt.hsla(Math.max(root.wallpaperComplements[2].hslHue, 0), 0.48, 0.22, 1.0)
+        readonly property color colCompText: Qt.hsla(Math.max(root.wallpaperComplements[0].hslHue, 0), 0.32, 0.92, 1.0)
     }
 
     rounding: QtObject {

@@ -395,6 +395,7 @@ Item {
                         anchors.fill: parent
                         glassEnabled: Config.options.background.widgets.glass.enable && !ui.media
                         cardRadius: searchPill.radius
+                        tintStrength: 0.80
                     }
 
                     Behavior on implicitWidth {

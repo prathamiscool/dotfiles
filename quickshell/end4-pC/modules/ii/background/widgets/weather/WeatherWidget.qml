@@ -96,8 +96,8 @@ AbstractBackgroundWidget {
                 MaterialShapeWrappedMaterialSymbol {
                     Layout.alignment: Qt.AlignRight
                     shape: MaterialShape.Shape.Cookie12Sided
-                    color: Appearance.colors.colPrimary
-                    colSymbol: Appearance.colors.colOnPrimary
+                    color: Appearance.colors.colCompPrimary
+                    colSymbol: Appearance.colors.colCompOnAccent
                     text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
                     iconSize: 18
                     fill: 1
@@ -112,13 +112,13 @@ AbstractBackgroundWidget {
                     text: Weather.data?.temp ?? "--°"
                     font.pixelSize: Appearance.font.pixelSize.hugeass
                     font.weight: Font.Bold
-                    color: Appearance.colors.colOnPrimaryContainer
+                    color: Appearance.colors.colCompText
                 }
                 StyledText {
                     Layout.fillWidth: true
                     text: Weather.data?.city ?? "--"
                     font.pixelSize: Appearance.font.pixelSize.small
-                    color: Appearance.colors.colOnPrimaryContainer
+                    color: Appearance.colors.colCompText
                     opacity: 0.6
                     elide: Text.ElideRight
                 }
@@ -149,8 +149,8 @@ AbstractBackgroundWidget {
                             Layout.topMargin: 6
                             Layout.alignment: Qt.AlignHCenter
                             shape: MaterialShape.Shape.Cookie12Sided
-                            color: Appearance.colors.colPrimary
-                            colSymbol: Appearance.colors.colOnPrimary
+                            color: Appearance.colors.colCompPrimary
+                            colSymbol: Appearance.colors.colCompOnAccent
                             text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
                             iconSize: 26
                             fill: 1
@@ -164,7 +164,7 @@ AbstractBackgroundWidget {
                             text: Weather.data?.temp ?? "--°"
                             font.pixelSize: 24
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                         }
                     }
                 }
@@ -182,7 +182,7 @@ AbstractBackgroundWidget {
                         text: Weather.data?.city ?? "--"
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.Bold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         elide: Text.ElideRight
                     }
 
@@ -190,7 +190,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         text: Weather.data?.description ?? "--"
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         opacity: 0.65
                         elide: Text.ElideRight
                     }
@@ -208,7 +208,7 @@ AbstractBackgroundWidget {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 34
                             radius: Appearance.rounding?.large ?? 14
-                            color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                            color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                             RowLayout {
                                 anchors.centerIn: parent
@@ -216,13 +216,13 @@ AbstractBackgroundWidget {
                                 MaterialSymbol {
                                     iconSize: 16
                                     text: "humidity_mid"
-                                    color: Appearance.colors.colPrimary
+                                    color: Appearance.colors.colCompPrimary
                                 }
                                 StyledText {
                                     text: Weather.data?.humidity ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -231,7 +231,7 @@ AbstractBackgroundWidget {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 34
                             radius: Appearance.rounding?.large ?? 14
-                            color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                            color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                             RowLayout {
                                 anchors.centerIn: parent
@@ -239,13 +239,13 @@ AbstractBackgroundWidget {
                                 MaterialSymbol {
                                     iconSize: 16
                                     text: "rainy"
-                                    color: Appearance.colors.colPrimary
+                                    color: Appearance.colors.colCompPrimary
                                 }
                                 StyledText {
                                     text: Weather.data?.cr ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -272,8 +272,8 @@ AbstractBackgroundWidget {
                     MaterialShapeWrappedMaterialSymbol {
                         Layout.alignment: Qt.AlignVCenter
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompPrimary
+                        colSymbol: Appearance.colors.colCompOnAccent
                         text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
                         iconSize: 24
                         fill: 1
@@ -291,14 +291,14 @@ AbstractBackgroundWidget {
                             text: Weather.data?.temp ?? "--°"
                             font.pixelSize: 30
                             font.weight: Font.Bold
-                            color: Appearance.colors.colPrimary
+                            color: Appearance.colors.colCompPrimary
                         }
                         StyledText {
                             Layout.fillWidth: true
                             text: Weather.data?.description ?? "--"
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Medium
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             opacity: 0.6
                             elide: Text.ElideRight
                         }
@@ -313,14 +313,14 @@ AbstractBackgroundWidget {
                     MaterialSymbol {
                         iconSize: Appearance.font.pixelSize.normal
                         text: "location_on"
-                        color: Appearance.colors.colPrimary
+                        color: Appearance.colors.colCompPrimary
                         opacity: 0.7
                     }
                     StyledText {
                         text: Weather.data?.city ?? "--"
                         font.pixelSize: Appearance.font.pixelSize.small
                         font.weight: Font.Medium
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         opacity: 0.7
                         elide: Text.ElideRight
                     }
@@ -338,7 +338,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -348,7 +348,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "humidity_mid"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -356,14 +356,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Humidity"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.humidity ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -373,7 +373,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -383,7 +383,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "rainy"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -391,14 +391,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Rain"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.cr ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -409,7 +409,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -419,7 +419,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "air"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -427,14 +427,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Wind"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.wind ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -444,7 +444,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -454,7 +454,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "visibility"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -462,14 +462,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Visibility"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.visib ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -499,7 +499,7 @@ AbstractBackgroundWidget {
                             pixelSize: 40
                             weight: Font.Bold
                         }
-                        color: Appearance.colors.colPrimary
+                        color: Appearance.colors.colCompPrimary
                     }
 
                     ColumnLayout {
@@ -510,13 +510,13 @@ AbstractBackgroundWidget {
                             text: Weather.data?.description ?? ""
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             elide: Text.ElideRight
                         }
                         StyledText {
                             text: Weather.data?.city ?? "--"
                             font.pixelSize: Appearance.font.pixelSize.small
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.6
                             elide: Text.ElideRight
                         }
@@ -528,8 +528,8 @@ AbstractBackgroundWidget {
                         Layout.topMargin: -5
                         Layout.alignment: Qt.AlignVCenter
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompPrimary
+                        colSymbol: Appearance.colors.colCompOnAccent
                         text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
                         iconSize: 24
                         fill: 1
@@ -552,7 +552,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -560,13 +560,13 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "humidity_mid"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             StyledText {
                                 text: Weather.data?.humidity ?? "--"
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                             }
                         }
                     }
@@ -575,7 +575,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -583,13 +583,13 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "rainy"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             StyledText {
                                 text: Weather.data?.cr ?? "--"
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                             }
                         }
                     }
@@ -598,7 +598,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -606,13 +606,13 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "air"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             StyledText {
                                 text: Weather.data?.wind ?? "--"
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                             }
                         }
                     }
@@ -621,7 +621,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -629,13 +629,13 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 16
                                 text: "visibility"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
                             StyledText {
                                 text: Weather.data?.visib ?? "--"
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                             }
                         }
                     }
@@ -668,7 +668,7 @@ AbstractBackgroundWidget {
                                 pixelSize: 42
                                 weight: Font.Bold
                             }
-                            color: Appearance.colors.colPrimary
+                            color: Appearance.colors.colCompPrimary
                         }
 
 
@@ -679,14 +679,14 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: Appearance.font.pixelSize.smaller
                                 text: "location_on"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                                 opacity: 0.7
                             }
                             StyledText {
                                 text: Weather.data?.city ?? "--"
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 font.weight: Font.Medium
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 opacity: 0.7
                                 elide: Text.ElideRight
                             }
@@ -702,14 +702,14 @@ AbstractBackgroundWidget {
                             text: Weather.data?.description ?? ""
                             font.pixelSize: Appearance.font.pixelSize.normal
                             font.weight: Font.DemiBold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             elide: Text.ElideRight
                         }
                         
                         StyledText {
                             text: "Feels like " + (Weather.data?.tempFeelsLike ?? "--")
                             font.pixelSize: Appearance.font.pixelSize.smaller
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             opacity: 0.55
                         }
                     }
@@ -720,8 +720,8 @@ AbstractBackgroundWidget {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.topMargin: -10
                         shape: MaterialShape.Shape.Cookie12Sided
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompPrimary
+                        colSymbol: Appearance.colors.colCompOnAccent
                         text: Icons.getWeatherIcon(Weather.data.wCode) ?? "cloud"
                         iconSize: 26
                         fill: 1
@@ -743,7 +743,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -753,7 +753,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 20
                                 text: "humidity_mid"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
 
                             ColumnLayout {
@@ -762,14 +762,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Humidity"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.humidity ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -779,7 +779,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -789,7 +789,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 20
                                 text: "air"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
 
                             ColumnLayout {
@@ -798,14 +798,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Wind"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.wind ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -815,7 +815,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -825,7 +825,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 20
                                 text: "rainy"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
 
                             ColumnLayout {
@@ -834,14 +834,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Rain Chance"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.cr ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -851,7 +851,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -861,7 +861,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 20
                                 text: "visibility"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
 
                             ColumnLayout {
@@ -870,14 +870,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Visibility"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.visib ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -887,7 +887,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -897,7 +897,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 20
                                 text: "wb_twilight"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
 
                             ColumnLayout {
@@ -906,14 +906,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Sunrise"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.sunrise ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }
@@ -923,7 +923,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
+                        color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.55 : 0.7)
 
                         RowLayout {
                             anchors.fill: parent
@@ -933,7 +933,7 @@ AbstractBackgroundWidget {
                             MaterialSymbol {
                                 iconSize: 20
                                 text: "nights_stay"
-                                color: Appearance.colors.colPrimary
+                                color: Appearance.colors.colCompPrimary
                             }
 
                             ColumnLayout {
@@ -942,14 +942,14 @@ AbstractBackgroundWidget {
                                 StyledText {
                                     text: "Sunset"
                                     font.pixelSize: Appearance.font.pixelSize.smaller
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                     opacity: 0.6
                                 }
                                 StyledText {
                                     text: Weather.data?.sunset ?? "--"
                                     font.pixelSize: Appearance.font.pixelSize.small
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colOnSurfaceVariant ?? Appearance.colors.colCompText
                                 }
                             }
                         }

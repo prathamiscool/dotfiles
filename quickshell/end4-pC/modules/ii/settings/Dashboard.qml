@@ -21,6 +21,7 @@ Scope {
             WindowGlass {
                 anchors.fill: parent
                 tint: Appearance.colors.colUiBackground
+                tintStrength: 0.82
             }
 
             implicitWidth: 1100

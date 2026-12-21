@@ -123,7 +123,7 @@ AbstractBackgroundWidget {
         implicitWidth: 28
         implicitHeight: 28
         radius: 14
-        color: isToday ? Appearance.colors.colPrimary : "transparent"
+        color: isToday ? Appearance.colors.colCompPrimary : "transparent"
 
         StyledText {
             anchors.centerIn: parent
@@ -131,8 +131,8 @@ AbstractBackgroundWidget {
             font.pixelSize: Appearance.font.pixelSize.smaller
             font.weight: parent.bold || parent.isToday ? Font.Bold : Font.Normal
             color: parent.isToday
-                ? Appearance.colors.colOnPrimary
-                : Appearance.colors.colOnLayer0
+                ? Appearance.colors.colCompOnAccent
+                : Appearance.colors.colCompText
             opacity: parent.currentMonth ? 1.0 : (Config.options.background.widgets.glass.enable ? 0.48 : 0.3)
         }
     }
@@ -170,7 +170,7 @@ AbstractBackgroundWidget {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: parent.height * 0.35
-                        color: Appearance.colors.colPrimary
+                        color: Appearance.colors.colCompPrimary
                         topLeftRadius: card.radius
                         topRightRadius: card.radius
 
@@ -181,13 +181,13 @@ AbstractBackgroundWidget {
                                 text: root.today.toLocaleDateString(Qt.locale(), "MMM").toUpperCase()
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnPrimary
+                                color: Appearance.colors.colCompOnAccent
                             }
                             StyledText {
                                 text: root.today.toLocaleDateString(Qt.locale(), "ddd").toUpperCase()
                                 font.pixelSize: Appearance.font.pixelSize.normal
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnPrimary
+                                color: Appearance.colors.colCompOnAccent
                                 opacity: 0.7
                             }
                         }
@@ -202,7 +202,7 @@ AbstractBackgroundWidget {
                             text: root.today.getDate()
                             font.pixelSize: 60
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                         }
                     }
                 }
@@ -221,7 +221,7 @@ AbstractBackgroundWidget {
                     implicitHeight: 28
                     implicitWidth: monthText.implicitWidth + 20
                     radius: Appearance.rounding.full
-                    color: Appearance.colors.colPrimary
+                    color: Appearance.colors.colCompPrimary
 
                     StyledText {
                         id: monthText
@@ -229,7 +229,7 @@ AbstractBackgroundWidget {
                         text: root.today.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                         font.pixelSize: Appearance.font.pixelSize.small
                         font.weight: Font.Bold
-                        color: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompOnAccent
                     }
                 }
 
@@ -250,7 +250,7 @@ AbstractBackgroundWidget {
                                 text: modelData
                                 font.pixelSize: Appearance.font.pixelSize.smaller
                                 font.weight: Font.Bold
-                                color: Appearance.colors.colOnPrimaryContainer
+                                color: Appearance.colors.colCompText
                                 opacity: 0.5
                             }
                         }
@@ -267,7 +267,7 @@ AbstractBackgroundWidget {
                                 anchors.centerIn: parent
                                 width: 28; height: 28
                                 radius: 14
-                                color: modelData.isToday ? Appearance.colors.colPrimary : "transparent"
+                                color: modelData.isToday ? Appearance.colors.colCompPrimary : "transparent"
 
                                 StyledText {
                                     anchors.centerIn: parent
@@ -275,8 +275,8 @@ AbstractBackgroundWidget {
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     font.weight: modelData.isToday ? Font.Bold : Font.Normal
                                     color: modelData.isToday
-                                        ? Appearance.colors.colOnPrimary
-                                        : Appearance.colors.colOnPrimaryContainer
+                                        ? Appearance.colors.colCompOnAccent
+                                        : Appearance.colors.colCompText
                                     opacity: modelData.currentMonth ? 1.0 : 0.3
                                 }
                             }
@@ -303,7 +303,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.Medium
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         text: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
                     }
 
@@ -311,12 +311,12 @@ AbstractBackgroundWidget {
                         implicitWidth: 26; implicitHeight: 26; radius: 13
                         color: "transparent"
                         border.width: 1
-                        border.color: Appearance.colors.colPrimary
+                        border.color: Appearance.colors.colCompPrimary
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "chevron_left"
                             iconSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -329,12 +329,12 @@ AbstractBackgroundWidget {
                         implicitWidth: 26; implicitHeight: 26; radius: 13
                         color: "transparent"
                         border.width: 1
-                        border.color: Appearance.colors.colPrimary
+                        border.color: Appearance.colors.colCompPrimary
                         MaterialSymbol {
                             anchors.centerIn: parent
                             text: "chevron_right"
                             iconSize: Appearance.font.pixelSize.normal
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -354,7 +354,7 @@ AbstractBackgroundWidget {
                             horizontalAlignment: Text.AlignHCenter
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Bold
-                            color: Appearance.colors.colOnPrimaryContainer
+                            color: Appearance.colors.colCompText
                             opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.6
                             text: modelData
                         }
@@ -364,7 +364,7 @@ AbstractBackgroundWidget {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.55 : 0.8)
+                    color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.58 : 0.72)
                     radius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {
@@ -406,8 +406,8 @@ AbstractBackgroundWidget {
 
                     MaterialShapeWrappedMaterialSymbol {
                         shape: MaterialShape.Shape.Gem
-                        color: Appearance.colors.colPrimary
-                        colSymbol: Appearance.colors.colOnPrimary
+                        color: Appearance.colors.colCompPrimary
+                        colSymbol: Appearance.colors.colCompOnAccent
                         text: "calendar_month"
                         iconSize: 22
                         fill: 1
@@ -422,14 +422,14 @@ AbstractBackgroundWidget {
                         text: root.today.toLocaleDateString(Qt.locale(), "MMMM").toUpperCase()
                         font.pixelSize: Appearance.font.pixelSize.normal
                         font.weight: Font.Bold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         opacity: 0.6
                     }
                     StyledText {
                         text: root.today.toLocaleDateString(Qt.locale(), "dddd")
                         font.pixelSize: Appearance.font.pixelSize.larger
                         font.weight: Font.DemiBold
-                        color: Appearance.colors.colOnPrimaryContainer
+                        color: Appearance.colors.colCompText
                         opacity: 0.8
                     }
 
@@ -437,14 +437,14 @@ AbstractBackgroundWidget {
                         text: root.today.getDate()
                         font.pixelSize: 66
                         font.weight: Font.Bold
-                        color: Appearance.colors.colPrimary
+                        color: Appearance.colors.colCompPrimary
                     }
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.55 : 0.8)
+                    color: ColorUtils.transparentize(Appearance.colors.colCompPrimaryContainer, Config.options.background.widgets.glass.enable ? 0.58 : 0.72)
                     radius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {
@@ -462,7 +462,7 @@ AbstractBackgroundWidget {
                                     horizontalAlignment: Text.AlignHCenter
                                     font.pixelSize: Appearance.font.pixelSize.smaller
                                     font.weight: Font.Bold
-                                    color: Appearance.colors.colOnPrimaryContainer
+                                    color: Appearance.colors.colCompText
                                     opacity: 0.6
                                     text: modelData
                                 }

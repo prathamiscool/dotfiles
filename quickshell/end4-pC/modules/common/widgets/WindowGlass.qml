@@ -16,7 +16,8 @@ Item {
     property color tint: "transparent"
     property bool glassEnabled: true
     property bool fullscreenSurface: false
-    property real tintStrength: 0
+    property real tintStrength: 0.78
+    property real hazeOverride: 5.0
     property real flareLeft: 0
     property real flareRight: 0
     property real hangLeft: 0
@@ -213,6 +214,7 @@ Item {
                 bottomLeftRadius: root.bottomLeftRadius
                 tint: root.tint
                 tintOpacity: root.tintStrength
+                hazeOverride: root.hazeOverride
                 flareLeft: root.flareLeft
                 flareRight: root.flareRight
                 hangLeft: root.hangLeft

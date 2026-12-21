@@ -196,7 +196,7 @@ Item { // Wrapper
             glassEnabled: (parent?.color.a ?? 0) > 0
             cardRadius: parent?.radius ?? 0
             tint: parent?.color ?? 'transparent'
-            tintStrength: 0.78
+            tintStrength: 0.82
         }
         anchors {
             top: parent.top

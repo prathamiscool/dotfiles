@@ -39,58 +39,11 @@ AbstractBackgroundWidget {
         root.z = Qt.binding(() => root.targetZ);
     }
 
-    function complementaryColor(col, hueOffset, minSat, targetLight) {
-        const c = Qt.color(col);
-        const h = ((c.hslHue >= 0 ? c.hslHue : 0) + hueOffset) % 1.0;
-        const s = Math.max(c.hslSaturation, minSat);
-        return Qt.hsla(h, Math.min(1.0, s), targetLight, 1.0);
-    }
-
-    function hueDistance(a, b) {
-        const ha = a.hslHue >= 0 ? a.hslHue : 0;
-        const hb = b.hslHue >= 0 ? b.hslHue : 0;
-        const d = Math.abs(ha - hb);
-        return Math.min(d, 1.0 - d);
-    }
-
-    readonly property var auroraWallpaperComplements: {
-        const raw = Array.from(wallpaperQuantizer.colors ?? []);
-        // Keep noticeably colorful samples from the wallpaper, prioritizing rich/distinct hues
-        const candidates = raw
-            .filter(c => c && c.hslSaturation >= 0.22 && c.hslLightness >= 0.12 && c.hslLightness <= 0.88)
-            .sort((a, b) => (b.hslSaturation * (1 - Math.abs(b.hslLightness - 0.5))) - (a.hslSaturation * (1 - Math.abs(a.hslLightness - 0.5))));
-
-        const picked = [];
-        for (let i = 0; i < candidates.length && picked.length < 3; i++) {
-            const c = candidates[i];
-            if (picked.every(p => root.hueDistance(p, c) >= 0.08)) {
-                picked.push(c);
-            }
-        }
-        // Backfill from remaining candidates or theme fallback if wallpaper is mostly monochrome
-        for (let i = 0; i < candidates.length && picked.length < 3; i++) {
-            if (!picked.includes(candidates[i])) picked.push(candidates[i]);
-        }
-        const fallbacks = [GlobalStates.flameColorTop, Appearance.m3colors.m3tertiary, GlobalStates.flameColorBottom];
-        for (let i = 0; i < fallbacks.length && picked.length < 3; i++) {
-            let fb = Qt.color(fallbacks[i]);
-            if (!picked.every(p => root.hueDistance(p, fb) >= 0.08)) {
-                fb = Qt.hsla((((fb.hslHue >= 0 ? fb.hslHue : 0) + 0.10 * (picked.length)) % 1.0), Math.max(fb.hslSaturation, 0.55), 0.5, 1.0);
-            }
-            picked.push(fb);
-        }
-        return [
-            root.complementaryColor(picked[0], 0.50, 0.82, 0.56),
-            root.complementaryColor(picked[1], 0.50, 0.82, 0.54),
-            root.complementaryColor(picked[2], 0.50, 0.85, 0.58)
-        ];
-    }
-
     // Palettes: color1 and color2 carry the shape, color3 the accent (peaks, fallback cover)
     readonly property var themePalette: {
         const c = Appearance.m3colors;
         switch (root.style) {
-            case "aurora": return root.auroraWallpaperComplements;
+            case "aurora": return Appearance.wallpaperComplements;
             case "ring": return [GlobalStates.flameColorTop, GlobalStates.flameColorBottom, c.m3primaryContainer];
             case "dots": return [c.m3onBackground, GlobalStates.flameColorTop, c.m3error];
             default: return [GlobalStates.flameColorTop, c.m3primaryContainer, c.m3tertiary];
@@ -129,15 +82,6 @@ AbstractBackgroundWidget {
         id: coverDownloader
         onExited: root.coverDownloaded = true
     }
-    ColorQuantizer {
-        id: wallpaperQuantizer
-        source: (root.style === "aurora" && !root.useCoverColors && root.wallpaperPath.length > 0)
-            ? Qt.resolvedUrl(root.wallpaperPath.startsWith("/") ? ("file://" + root.wallpaperPath) : root.wallpaperPath)
-            : ""
-        depth: 3
-        rescaleSize: 64
-    }
-
     ColorQuantizer {
         id: coverQuantizer
         source: root.useCoverColors ? root.coverUrl : ""

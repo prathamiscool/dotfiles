@@ -31,13 +31,15 @@ AbstractBackgroundWidget {
         property string value: ""
         property string label: ""
         property int shape: MaterialShape.Shape.Cookie12Sided
-        property color bgColor: Appearance.colors.colPrimaryContainer
-        property color shapeColor: Appearance.colors.colPrimary
+        property color bgColor: Appearance.colors.colCompPrimaryContainer
+        property color shapeColor: Appearance.colors.colCompPrimary
 
         implicitWidth: root.cardWidth
         implicitHeight: root.cardHeight
         widget: root
         color: statCard.bgColor
+        tint: statCard.bgColor
+        glassBorder: statCard.shapeColor
 
         ColumnLayout {
             anchors {
@@ -50,7 +52,7 @@ AbstractBackgroundWidget {
                 Layout.alignment: Qt.AlignRight
                 shape: statCard.shape
                 color: statCard.shapeColor
-                colSymbol: Appearance.colors.colOnPrimary
+                colSymbol: Appearance.colors.colCompOnAccent
                 text: statCard.icon
                 iconSize: 18
                 fill: 1
@@ -65,13 +67,13 @@ AbstractBackgroundWidget {
                 text: statCard.value
                 font.pixelSize: Appearance.font.pixelSize.hugeass
                 font.weight: Font.Bold
-                color: Appearance.colors.colOnPrimaryContainer
+                color: Appearance.colors.colCompText
             }
 
             StyledText {
                 text: statCard.label
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: Appearance.colors.colOnPrimaryContainer
+                color: Appearance.colors.colCompText
                 opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.6
             }
         }
@@ -98,8 +100,8 @@ AbstractBackgroundWidget {
             value: Math.round(ResourceUsage.memoryUsedPercentage * 100) + "%"
             label: "RAM"
             shape: MaterialShape.Shape.Cookie4Sided
-            bgColor: Appearance.colors.colSecondaryContainer
-            shapeColor: Appearance.colors.colSecondary
+            bgColor: Appearance.colors.colCompSecondaryContainer
+            shapeColor: Appearance.colors.colCompSecondary
         }
         StatCard {
             icon: root.hasBattery ? "battery_full" : "storage"
@@ -108,8 +110,8 @@ AbstractBackgroundWidget {
                 : Math.round(ResourceUsage.diskUsedPercentage * 100) + "%"
             label: root.hasBattery ? "Battery" : "Disk"
             shape: MaterialShape.Shape.Cookie12Sided
-            bgColor: Appearance.colors.colTertiaryContainer
-            shapeColor: Appearance.colors.colTertiary
+            bgColor: Appearance.colors.colCompTertiaryContainer
+            shapeColor: Appearance.colors.colCompTertiary
         }
     }
     WidgetFlipHandle {

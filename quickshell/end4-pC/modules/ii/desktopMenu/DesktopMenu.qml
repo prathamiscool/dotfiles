@@ -155,6 +155,7 @@ Scope {
                             anchors.fill: parent
                             cardRadius: parent.radius
                             tint: parent.color
+                            tintStrength: 0.82
                         }
 
                         Carousel {
@@ -214,6 +215,7 @@ Scope {
                                     bottomLeftRadius: menuRow.bottomLeftRadius
                                     bottomRightRadius: menuRow.bottomRightRadius
                                     tint: menuRow.color
+                                    tintStrength: 0.82
                                 }
 
                                 RippleButton {
