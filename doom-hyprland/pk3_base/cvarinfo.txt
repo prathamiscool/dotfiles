@@ -1,0 +1,10 @@
+user float doom_col1_r = 0.20;
+user float doom_col1_g = 0.90;
+user float doom_col1_b = 0.94;
+user float doom_col2_r = 0.41;
+user float doom_col2_g = 0.46;
+user float doom_col2_b = 1.00;
+user float doom_col3_r = 1.00;
+user float doom_col3_g = 0.35;
+user float doom_col3_b = 0.54;
+user float doom_audio_energy = 0.35;

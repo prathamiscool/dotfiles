@@ -1,0 +1,17 @@
+HardwareShader Texture "STRIPEW"
+{
+    Shader "shaders/stripe_wall.fp"
+    Speed 1.0
+}
+
+HardwareShader Flat "STRIPEF"
+{
+    Shader "shaders/stripe_wall.fp"
+    Speed 0.75
+}
+
+HardwareShader Flat "AURORAF"
+{
+    Shader "shaders/aurora_floor.fp"
+    Speed 1.0
+}

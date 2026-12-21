@@ -443,6 +443,14 @@ Singleton {
                         property string sizeMode: "1x2"
                     }
 
+                    property JsonObject doomExplorer: JsonObject {
+                        property bool enable: true
+                        property string placementStrategy: "free"
+                        property real x: 36
+                        property real y: 504
+                        property real z: 14
+                    }
+
                     property JsonObject sticker: JsonObject {
                         property bool enable: false
                         property list<var> items: [] // if someone sees this and wants to add more stickers, make a PR too lazy 
@@ -1049,6 +1057,13 @@ Singleton {
             property JsonObject windows: JsonObject {
                 property bool showTitlebar: true // Client-side decoration for shell apps
                 property bool centerTitle: true
+            }
+
+            property JsonObject displays: JsonObject {
+                property bool clamshell: true
+                property string direction: "left"
+                property string alignment: "start"
+                property string primary: "HDMI-A-1"
             }
 
             property JsonObject hacks: JsonObject {

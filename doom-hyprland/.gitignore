@@ -1,0 +1,5 @@
+bin/
+wads/
+runtime/
+__pycache__/
+bridge/*.so

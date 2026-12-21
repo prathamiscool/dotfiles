@@ -1,14 +1,8 @@
--- Place HDMI-A-1 (Sony TV) to the left of eDP-1 (laptop screen)
-hl.monitor({
-    output = "eDP-1",
-    mode = "preferred",
-    position = "0x0",
-    scale = 1,
-})
-
+-- Auto-managed by Displays service (end4-pC)
+hl.monitor({ output = "eDP-1", disabled = true })
 hl.monitor({
     output = "HDMI-A-1",
-    mode = "preferred",
-    position = "auto-left",
+    mode = "1920x1080@60.00",
+    position = "0x0",
     scale = 1,
 })

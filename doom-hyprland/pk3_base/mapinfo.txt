@@ -1,0 +1,12 @@
+GameInfo
+{
+    AddEventHandlers = "DoomHyprHandler"
+}
+
+map MAP01 "HYPRLAND // DOOM HUB"
+{
+    music = "M_HUB"
+    sky1 = "SKY1", 0.0
+    NoJump
+    SmoothLighting
+}

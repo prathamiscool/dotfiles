@@ -21,8 +21,9 @@ Singleton {
         { key: "timers",      icon: "timer",             name: Translation.tr("Timers") },
         { key: "images",      icon: "photo_library",     name: Translation.tr("Image Converter") },
         { key: "customImage", icon: "image",             name: Translation.tr("Custom Image") },
-        { key: "imageCard",   icon: "photo_size_select_large", name: Translation.tr("Image Card") },
-        { key: "sticker",     icon: "sticker",           name: Translation.tr("Sticker") }
+        { key: "imageCard",    icon: "photo_size_select_large", name: Translation.tr("Image Card") },
+        { key: "doomExplorer", icon: "sports_esports",     name: Translation.tr("Doom Explorer") },
+        { key: "sticker",      icon: "sticker",            name: Translation.tr("Sticker") }
     ]
 
     readonly property var hidden: Array.from(Config.options.background.widgets.menuHidden)

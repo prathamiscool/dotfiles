@@ -1,0 +1,1383 @@
+version "4.12"
+
+class DoomFileToken : Inventory
+{
+    int fileIdx;
+    String fileName;
+    String fileCat;
+    String fileSize;
+    double seed;
+    double smoothHeading;
+    double roamSpeed;
+    int backoffTics;
+    int reviveTic;
+
+    Default
+    {
+        Inventory.MaxAmount 1;
+        +INVENTORY.UNDROPPABLE;
+    }
+
+    override void DoEffect()
+    {
+        Super.DoEffect();
+        if (Owner && Owner.Health > 0)
+        {
+            DoomFileBrain.Step(Owner, self);
+        }
+    }
+}
+
+class DoomFileBrain : Object
+{
+    static double Hash2(int ix, int iy, double seed)
+    {
+        double h = sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453123;
+        return h - floor(h);
+    }
+
+    static double Noise2D(double x, double y, double seed)
+    {
+        int ix = int(floor(x));
+        int iy = int(floor(y));
+        double fx = x - ix;
+        double fy = y - iy;
+        double ux = fx * fx * (3.0 - 2.0 * fx);
+        double uy = fy * fy * (3.0 - 2.0 * fy);
+
+        double a = Hash2(ix, iy, seed);
+        double b = Hash2(ix + 1, iy, seed);
+        double c = Hash2(ix, iy + 1, seed);
+        double d = Hash2(ix + 1, iy + 1, seed);
+
+        return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+
+    static play void Step(Actor mo, DoomFileToken tok)
+    {
+        if (!mo || !tok || mo.Health <= 0) return;
+
+        mo.bJustAttacked = false;
+        mo.Target = null;
+
+        if (tok.backoffTics > 0)
+        {
+            tok.backoffTics--;
+        }
+        else
+        {
+            // Gentle 2D gradient noise steering (max 2.0 deg/tic -> zero spinning!)
+            double t = Level.time * 0.008;
+            double n = Noise2D(mo.Pos.X * 0.004 + t, mo.Pos.Y * 0.004 - t * 0.6, tok.seed);
+            double wantedAng = (n * 540.0) % 360.0;
+            double delta = Actor.DeltaAngle(tok.smoothHeading, wantedAng);
+            tok.smoothHeading = (tok.smoothHeading + clamp(delta, -2.0, 2.0)) % 360.0;
+        }
+
+        double spd = tok.roamSpeed > 0.1 ? tok.roamSpeed : 1.4;
+
+        // Soft boids repulsion from nearby file-monsters so enemies never clump together
+        double repX = 0.0, repY = 0.0;
+        let it = BlockThingsIterator.Create(mo, 78.0);
+        while (it.Next())
+        {
+            Actor other = it.thing;
+            if (!other || other == mo || other.Health <= 0) continue;
+            if (!other.FindInventory("DoomFileToken")) continue;
+            Vector2 away = mo.Pos.XY - other.Pos.XY;
+            double d = away.Length();
+            if (d > 0.1 && d < 72.0)
+            {
+                repX += (away.X / d) * (72.0 - d) / 72.0;
+                repY += (away.Y / d) * (72.0 - d) / 72.0;
+            }
+            else if (d <= 0.1)
+            {
+                repX += cos(tok.seed * 47.0);
+                repY += sin(tok.seed * 47.0);
+            }
+        }
+        if (repX * repX + repY * repY > 0.04)
+        {
+            double sepAng = atan2(repY, repX);
+            double dSep = Actor.DeltaAngle(tok.smoothHeading, sepAng);
+            tok.smoothHeading = (tok.smoothHeading + clamp(dSep, -4.0, 4.0) + 360.0) % 360.0;
+            tok.backoffTics = max(tok.backoffTics, 10);
+        }
+
+        Vector2 nextXY = mo.Pos.XY + (cos(tok.smoothHeading), sin(tok.smoothHeading)) * spd;
+
+        // dropoff = 1 allows stepping up/down Doom stairs and curbs cleanly
+        if (!mo.TryMove(nextXY, 1))
+        {
+            // Probe candidate clear angles and commit to the first open path cleanly (no jitter spin)
+            static const double offsets[] = { 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0 };
+            bool found = false;
+            int startSide = (int(tok.seed) + Level.time) % 2;
+            for (int k = 0; k < 7; k++)
+            {
+                double off = offsets[k] * (startSide == 0 ? 1.0 : -1.0);
+                double testAng = (tok.smoothHeading + off + 360.0) % 360.0;
+                Vector2 probeXY = mo.Pos.XY + (cos(testAng), sin(testAng)) * max(16.0, spd * 8.0);
+                if (mo.CheckMove(probeXY))
+                {
+                    tok.smoothHeading = testAng;
+                    tok.backoffTics = 32;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+            {
+                tok.backoffTics = 20;
+            }
+        }
+
+        mo.Angle = tok.smoothHeading;
+
+        if (mo.ActiveSound && random(0, 320) == 0)
+        {
+            mo.A_StartSound(mo.ActiveSound, CHAN_VOICE, CHANF_DEFAULT, 0.45);
+        }
+    }
+}
+
+class DoomFileZombie : ZombieMan
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 16; MaxStepHeight 24; Health 20; PainChance 255; }
+    States
+    {
+        Spawn:
+            POSS A 1;
+        Roam:
+            POSS AABBCCDD 5;
+            Loop;
+        Pain:
+            POSS G 4 A_Pain;
+            Goto Roam;
+        Death:
+            POSS H 5;
+            POSS I 5 A_Scream;
+            POSS J 5 A_NoBlocking;
+            POSS K 5;
+            POSS L -1;
+            Stop;
+    }
+}
+
+class DoomFileShotgun : ShotgunGuy
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 16; MaxStepHeight 24; Health 25; PainChance 255; }
+    States
+    {
+        Spawn:
+            SPOS A 1;
+        Roam:
+            SPOS AABBCCDD 5;
+            Loop;
+        Pain:
+            SPOS G 4 A_Pain;
+            Goto Roam;
+        Death:
+            SPOS H 5;
+            SPOS I 5 A_Scream;
+            SPOS J 5 A_NoBlocking;
+            SPOS K 5;
+            SPOS L -1;
+            Stop;
+    }
+}
+
+class DoomFileImp : DoomImp
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 16; MaxStepHeight 24; Health 30; PainChance 255; }
+    States
+    {
+        Spawn:
+            TROO A 1;
+        Roam:
+            TROO AABBCCDD 5;
+            Loop;
+        Pain:
+            TROO H 4 A_Pain;
+            Goto Roam;
+        Death:
+            TROO I 6;
+            TROO J 6 A_Scream;
+            TROO K 5 A_NoBlocking;
+            TROO L 5;
+            TROO M -1;
+            Stop;
+    }
+}
+
+class DoomFileDemon : Demon
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 20; MaxStepHeight 24; Health 35; PainChance 255; }
+    States
+    {
+        Spawn:
+            SARG A 1;
+        Roam:
+            SARG AABBCCDD 4;
+            Loop;
+        Pain:
+            SARG H 4 A_Pain;
+            Goto Roam;
+        Death:
+            SARG I 6;
+            SARG J 6 A_Scream;
+            SARG K 5 A_NoBlocking;
+            SARG L 5;
+            SARG M 5;
+            SARG N -1;
+            Stop;
+    }
+}
+
+class DoomFileCaco : Cacodemon
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 20; Health 35; PainChance 255; +FLOAT; +NOGRAVITY; }
+    States
+    {
+        Spawn:
+            HEAD A 1;
+        Roam:
+            HEAD A 6;
+            Loop;
+        Pain:
+            HEAD E 4 A_Pain;
+            Goto Roam;
+        Death:
+            HEAD G 6;
+            HEAD H 6 A_Scream;
+            HEAD I 6 A_NoBlocking;
+            HEAD J 6;
+            HEAD K 6;
+            HEAD L -1;
+            Stop;
+    }
+}
+
+class DoomFileRevenant : Revenant
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 18; MaxStepHeight 24; Health 40; PainChance 255; }
+    States
+    {
+        Spawn:
+            SKEL A 1;
+        Roam:
+            SKEL AABBCCDDEEFF 4;
+            Loop;
+        Pain:
+            SKEL L 4 A_Pain;
+            Goto Roam;
+        Death:
+            SKEL M 5;
+            SKEL N 5 A_Scream;
+            SKEL O 5 A_NoBlocking;
+            SKEL P 5;
+            SKEL Q -1;
+            Stop;
+    }
+}
+
+class DoomFileBaron : BaronOfHell
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 20; MaxStepHeight 24; Health 75; PainChance 200; Scale 0.92; }
+    States
+    {
+        Spawn:
+            BOSS A 1;
+        Roam:
+            BOSS AABBCCDD 5;
+            Loop;
+        Pain:
+            BOSS H 4 A_Pain;
+            Goto Roam;
+        Death:
+            BOSS I 6;
+            BOSS J 6 A_Scream;
+            BOSS K 6 A_NoBlocking;
+            BOSS L 6;
+            BOSS M 6;
+            BOSS N 6;
+            BOSS O -1;
+            Stop;
+    }
+}
+
+class DoomFileCyber : Cyberdemon
+{
+    Default { -COUNTKILL; +FRIENDLY; Species "FileMon"; +THRUSPECIES; Radius 24; MaxStepHeight 24; Health 120; PainChance 180; Scale 0.85; }
+    States
+    {
+        Spawn:
+            CYBR A 1;
+        Roam:
+            CYBR AABBCCDD 5;
+            Loop;
+        Pain:
+            CYBR G 6 A_Pain;
+            Goto Roam;
+        Death:
+            CYBR H 7;
+            CYBR I 7 A_Scream;
+            CYBR J 7 A_NoBlocking;
+            CYBR K 7;
+            CYBR L 7;
+            CYBR M 7;
+            CYBR N 7;
+            CYBR O 7;
+            CYBR P -1;
+            Stop;
+    }
+}
+
+class DoomDoorMarker
+{
+    int slot; // 0 = UP '..', 1..12 = subdirs
+    int portalArg;
+    double wx;
+    double wy;
+    double wz;
+    bool opened;
+}
+
+class DoomMapCatalog
+{
+    int slot;
+    String title;
+    double p1x;
+    double p1y;
+    double p1z;
+    Array<DoomDoorMarker> doors;
+    Array<double> monX;
+    Array<double> monY;
+    Array<double> monZ;
+}
+
+class DoomFileSpec
+{
+    int idx;
+    String tier;
+    String cat;
+    String sizeStr;
+    String name;
+}
+
+class DoomHyprHandler : StaticEventHandler
+{
+    Array<DoomMapCatalog> catalogs;
+    String currentDir;
+    int currentSlot;
+    int pendingStartSlot;
+    bool bootApplied;
+    int hasUp;
+    String dirNames[12];
+    int dirActive[12];
+    Array<DoomFileSpec> fileSpecs;
+    Array<Actor> spawnedMons;
+
+    String pendingAction;
+    int syncDelayTics;
+    double stepCooldown;
+    int transitionLockTics;
+    int doorGen;
+    bool monSight[64];
+
+    // UI bridge state
+    ui int lastDoorGen;
+    ui bool inBridge;
+    ui String bridgeBuf;
+    ui Font uiFontCached;
+
+    // Staging buffers for DFS_GO atomic transition
+    ui String stgDir;
+    ui int stgSlot;
+    ui int stgUp;
+    ui String stgDNames[12];
+    ui int stgDAct[12];
+    ui int stgFileCount;
+    ui String stgFTier[36];
+    ui String stgFCat[36];
+    ui String stgFSize[36];
+    ui String stgFName[36];
+
+    // Doom x Quake x Postal 2 In-Game Inspector state
+    bool readerOpen;
+    String pendingTitle;
+    String pendingSubtitle;
+    int uiSafetyTics;
+    ui String vKind;      // "LOADING" | "TEXT" | "AUDIO" | "IMAGE" | "VIDEO"
+    ui String vTitle;
+    ui String vSubtitle;
+    ui Array<String> vLines;
+    ui Array<int> vColors;
+    ui int vScroll;
+    // Audio playback HUD
+    ui int audPlaying;
+    ui double audPos;
+    ui double audDur;
+    ui String audInfo;
+    // Pixel art image canvas (max 80x45 rows of hex colors, or 24-bit strings)
+    ui int imgW;
+    ui int imgH;
+    ui Array<String> imgRows;
+
+    void LoadCatalog()
+    {
+        if (catalogs.Size() > 0) return;
+
+        int lump = Wads.CheckNumForName("DOOMMETA", Wads.ns_global);
+        if (lump < 0) return;
+
+        String raw = Wads.ReadLump(lump);
+        Array<String> lines;
+        raw.Split(lines, "\n");
+        for (int i = 0; i < lines.Size(); i++)
+        {
+            String ln = lines[i];
+            ln.Replace("\r", "");
+            if (ln.Length() == 0) continue;
+
+            if (ln.Left(4) == "CWD|") { currentDir = ln.Mid(4); continue; }
+            if (ln.Left(9) == "STARTMAP|") { pendingStartSlot = ln.Mid(9).ToInt(); continue; }
+            if (ln.Left(3) == "UP|") { hasUp = ln.Mid(3).ToInt(); continue; }
+
+            if (ln.Left(4) == "DIR|")
+            {
+                Array<String> p;
+                ln.Mid(4).Split(p, "|");
+                if (p.Size() >= 2)
+                {
+                    int idx = p[0].ToInt();
+                    if (idx >= 0 && idx < 12) { dirActive[idx] = 1; dirNames[idx] = p[1]; }
+                }
+                continue;
+            }
+
+            if (ln.Left(5) == "FILE|")
+            {
+                Array<String> p;
+                ln.Mid(5).Split(p, "|");
+                if (p.Size() >= 5)
+                {
+                    let fs = new("DoomFileSpec");
+                    fs.idx = p[0].ToInt();
+                    fs.tier = p[1];
+                    fs.cat = p[2];
+                    fs.sizeStr = p[3];
+                    fs.name = p[4];
+                    fileSpecs.Push(fs);
+                }
+                continue;
+            }
+
+            if (ln.Left(2) == "M|")
+            {
+                Array<String> p;
+                ln.Mid(2).Split(p, "|");
+                if (p.Size() >= 6)
+                {
+                    let cat = new("DoomMapCatalog");
+                    cat.slot = p[0].ToInt();
+                    cat.title = p[1];
+                    cat.p1x = p[2].ToDouble();
+                    cat.p1y = p[3].ToDouble();
+                    cat.p1z = p[4].ToDouble();
+                    if (p.Size() >= 6 && p[5].Length() > 0)
+                    {
+                        Array<String> dlist;
+                        p[5].Split(dlist, ";");
+                        for (int k = 0; k < dlist.Size(); k++)
+                        {
+                            Array<String> pair;
+                            dlist[k].Split(pair, ":");
+                            if (pair.Size() == 2)
+                            {
+                                Array<String> xyz;
+                                pair[1].Split(xyz, ",");
+                                if (xyz.Size() == 3)
+                                {
+                                    let dm = new("DoomDoorMarker");
+                                    dm.portalArg = pair[0].ToInt();
+                                    dm.slot = (dm.portalArg == 90) ? 0 : (dm.portalArg - 100 + 1);
+                                    dm.wx = xyz[0].ToDouble();
+                                    dm.wy = xyz[1].ToDouble();
+                                    dm.wz = xyz[2].ToDouble();
+                                    cat.doors.Push(dm);
+                                }
+                            }
+                        }
+                    }
+                    catalogs.Push(cat);
+                }
+                continue;
+            }
+
+            if (ln.Left(2) == "S|")
+            {
+                int bar = ln.Mid(2).IndexOf("|");
+                if (bar > 0)
+                {
+                    int sl = ln.Mid(2, bar).ToInt();
+                    String rest = ln.Mid(2 + bar + 1);
+                    DoomMapCatalog targetCat = GetCatalog(sl);
+                    if (targetCat && rest.Length() > 0)
+                    {
+                        Array<String> slist;
+                        rest.Split(slist, ";");
+                        for (int k = 0; k < slist.Size(); k++)
+                        {
+                            Array<String> xyz;
+                            slist[k].Split(xyz, ",");
+                            if (xyz.Size() == 3)
+                            {
+                                targetCat.monX.Push(xyz[0].ToDouble());
+                                targetCat.monY.Push(xyz[1].ToDouble());
+                                targetCat.monZ.Push(xyz[2].ToDouble());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    clearscope DoomMapCatalog GetCatalog(int sl)
+    {
+        for (int i = 0; i < catalogs.Size(); i++)
+        {
+            if (catalogs[i].slot == sl) return catalogs[i];
+        }
+        return catalogs.Size() > 0 ? catalogs[0] : null;
+    }
+
+    Class<Actor> ActorClassForTier(String tier)
+    {
+        if (tier == "CYBER") return "DoomFileCyber";
+        if (tier == "BARON") return "DoomFileBaron";
+        if (tier == "CACO") return "DoomFileCaco";
+        if (tier == "REVENANT") return "DoomFileRevenant";
+        if (tier == "DEMON") return "DoomFileDemon";
+        if (tier == "IMP") return "DoomFileImp";
+        if (tier == "SHOTGUN") return "DoomFileShotgun";
+        return "DoomFileZombie";
+    }
+
+    void PopulateRoomActors()
+    {
+        for (int i = 0; i < spawnedMons.Size(); i++)
+        {
+            if (spawnedMons[i]) spawnedMons[i].Destroy();
+        }
+        spawnedMons.Clear();
+
+        let cat = GetCatalog(currentSlot);
+        if (!cat || cat.monX.Size() == 0) return;
+
+        int nSpots = cat.monX.Size();
+        for (int i = 0; i < fileSpecs.Size(); i++)
+        {
+            let fs = fileSpecs[i];
+            int sp = i % nSpots;
+            int lap = i / nSpots;
+            double ang = i * 137.508;
+            double rad = (lap > 0) ? (44.0 * lap) : 0.0;
+            double sx = cat.monX[sp] + cos(ang) * rad;
+            double sy = cat.monY[sp] + sin(ang) * rad;
+            double sz = cat.monZ[sp];
+
+            Class<Actor> cls = ActorClassForTier(fs.tier);
+            Actor mo = Actor.Spawn(cls, (sx, sy, sz));
+            if (mo)
+            {
+                let tok = DoomFileToken(mo.GiveInventoryType("DoomFileToken"));
+                if (tok)
+                {
+                    tok.fileIdx = fs.idx;
+                    tok.fileName = fs.name;
+                    tok.fileCat = fs.cat;
+                    tok.fileSize = fs.sizeStr;
+                    tok.seed = 17.3 + i * 31.7;
+                    tok.smoothHeading = (i * 67.0) % 360.0;
+                    tok.roamSpeed = (fs.tier == "CYBER" || fs.tier == "BARON") ? 1.1 : 1.5;
+                    tok.backoffTics = 0;
+                    tok.reviveTic = -1;
+                }
+                mo.Angle = (i * 67.0) % 360.0;
+                spawnedMons.Push(mo);
+            }
+        }
+    }
+
+    override void WorldLoaded(WorldEvent e)
+    {
+        LoadCatalog();
+
+        String mname = Level.MapName.MakeUpper();
+        if (mname.Left(3) == "MAP") currentSlot = mname.Mid(3).ToInt();
+        if (currentSlot <= 0) currentSlot = 1;
+
+        if (!bootApplied)
+        {
+            bootApplied = true;
+            if (pendingStartSlot >= 1 && pendingStartSlot != currentSlot)
+            {
+                currentSlot = pendingStartSlot;
+                Level.ChangeLevel(String.Format("MAP%02d", pendingStartSlot), 0, CHANGELEVEL_NOINTERMISSION);
+                return;
+            }
+        }
+
+        spawnedMons.Clear();
+        transitionLockTics = 18;
+        uiSafetyTics = 0;
+        readerOpen = false;
+        IsUiProcessor = false;
+        RequireMouse = false;
+        pendingAction = "";
+        pendingTitle = "";
+        pendingSubtitle = "";
+        syncDelayTics = 0;
+
+        let cat = GetCatalog(currentSlot);
+        if (cat)
+        {
+            for (int i = 0; i < cat.doors.Size(); i++) cat.doors[i].opened = false;
+        }
+
+        PopulateRoomActors();
+        doorGen++;
+        Console.Printf("@@DOOMFS:READY:%s", currentDir);
+    }
+
+    clearscope bool IsDoorActive(int portalArg)
+    {
+        if (portalArg == 90) return hasUp != 0;
+        if (portalArg >= 100 && portalArg < 112) return dirActive[portalArg - 100] != 0;
+        return false;
+    }
+
+    clearscope String DoorLabel(int portalArg)
+    {
+        if (portalArg == 90) return ".. (PARENT)";
+        if (portalArg >= 100 && portalArg < 112) return dirNames[portalArg - 100] .. "/";
+        return "";
+    }
+
+    void OpenDoorSector(int slotIdx, Line ln)
+    {
+        let cat = GetCatalog(currentSlot);
+        if (cat)
+        {
+            for (int i = 0; i < cat.doors.Size(); i++)
+            {
+                if (cat.doors[i].slot == slotIdx)
+                {
+                    if (cat.doors[i].opened) return;
+                    if (!IsDoorActive(cat.doors[i].portalArg)) return;
+                    cat.doors[i].opened = true;
+                    break;
+                }
+            }
+        }
+        int doorTag = 300 + slotIdx;
+        Level.ExecuteSpecial(11, null, ln, false, doorTag, 36, 0, 0, 0);
+        S_StartSound("doors/dr1_open", CHAN_AUTO);
+    }
+
+    void TriggerPortal(int lid)
+    {
+        if (readerOpen || transitionLockTics > 0 || pendingAction.Length() > 0) return;
+        if (!IsDoorActive(lid)) return;
+
+        transitionLockTics = 30;
+        uiSafetyTics = 45;
+        S_StartSound("misc/teleport", CHAN_AUTO, CHANF_UI);
+        IsUiProcessor = true;
+        pendingAction = (lid == 90) ? "UP" : String.Format("CD:%d", lid - 100);
+        syncDelayTics = 2;
+    }
+
+    override void WorldLinePreActivated(WorldEvent e)
+    {
+        if (!e.ActivatedLine || e.ActivatedLine.special != 80) return;
+        int lid = e.ActivatedLine.args[0];
+
+        // Door Opener (arg0 = 300..312): shot or use opens the physical BIGDOOR!
+        if (lid >= 300 && lid < 313)
+        {
+            e.ShouldActivate = false;
+            OpenDoorSector(lid - 300, e.ActivatedLine);
+            return;
+        }
+
+        // Portal threshold (arg0 = 90 UP or 100..111 DIR)
+        if (lid == 90 || (lid >= 100 && lid < 112))
+        {
+            e.ShouldActivate = false;
+            TriggerPortal(lid);
+        }
+    }
+
+    override void WorldThingDied(WorldEvent e)
+    {
+        let mo = e.Thing;
+        if (!mo) return;
+        let tok = DoomFileToken(mo.FindInventory("DoomFileToken"));
+        if (!tok) return;
+
+        tok.reviveTic = Level.time + 70;
+        if (readerOpen || pendingAction.Length() > 0) return;
+
+        readerOpen = true;
+        IsUiProcessor = true;
+        RequireMouse = false;
+        uiSafetyTics = 0;
+        pendingTitle = tok.fileName;
+        pendingSubtitle = String.Format("%s - %s", tok.fileSize, tok.fileCat);
+        pendingAction = String.Format("INSPECT:%d", tok.fileIdx);
+        syncDelayTics = 1;
+    }
+
+    override void WorldTick()
+    {
+        if (transitionLockTics > 0) transitionLockTics--;
+        if (uiSafetyTics > 0 && !readerOpen)
+        {
+            uiSafetyTics--;
+            if (uiSafetyTics == 0)
+            {
+                IsUiProcessor = false;
+                pendingAction = "";
+            }
+        }
+
+        let p = players[consoleplayer].mo;
+        if (!p) return;
+
+        if (p.CountInv("Clip") < 50) p.GiveInventory("Clip", 100);
+        if (p.CountInv("Shell") < 20) p.GiveInventory("Shell", 40);
+
+        if (syncDelayTics > 0)
+        {
+            syncDelayTics--;
+            if (syncDelayTics == 0 && pendingAction.Length() > 0)
+            {
+                Console.Printf("@@DOOMFS:%s", pendingAction);
+                pendingAction = "";
+            }
+        }
+
+        // Resurrect file enemies cleanly once reader is closed
+        if (!readerOpen)
+        {
+            for (int i = 0; i < spawnedMons.Size(); i++)
+            {
+                let mo = spawnedMons[i];
+                if (!mo || mo.Health > 0) continue;
+                let tok = DoomFileToken(mo.FindInventory("DoomFileToken"));
+                if (tok && tok.reviveTic > 0 && Level.time >= tok.reviveTic)
+                {
+                    tok.reviveTic = -1;
+                    mo.Revive();
+                    mo.Health = mo.SpawnHealth();
+                    mo.bSolid = true;
+                    mo.bShootable = true;
+                    mo.SetStateLabel("Roam");
+                }
+            }
+        }
+
+        if (readerOpen) return;
+
+        // Authentic footsteps synced to player speed on solid ground
+        double spd = sqrt(p.Vel.X * p.Vel.X + p.Vel.Y * p.Vel.Y);
+        if (spd > 2.2 && abs(p.Pos.Z - p.FloorZ) <= 2.0)
+        {
+            if (stepCooldown <= 0.0)
+            {
+                p.A_StartSound("player/footstep", CHAN_BODY, CHANF_OVERLAP, 0.35);
+                stepCooldown = clamp(18.0 - spd * 0.65, 8.0, 14.0);
+            }
+            else stepCooldown -= 1.0;
+        }
+        else stepCooldown = 0.0;
+
+        // Track sight to monsters in play scope for zero-overhead UI floating labels
+        for (int i = 0; i < spawnedMons.Size() && i < 64; i++)
+        {
+            let m = spawnedMons[i];
+            monSight[i] = (m && m.Health > 0 && p.CheckSight(m, SF_IGNOREVISIBILITY));
+        }
+
+        // Auto-slide open active directory doors when walking close, and enter portal bay reliably
+        let cat = GetCatalog(currentSlot);
+        if (cat)
+        {
+            for (int i = 0; i < cat.doors.Size(); i++)
+            {
+                let dm = cat.doors[i];
+                if (!IsDoorActive(dm.portalArg)) continue;
+                double dx = dm.wx - p.Pos.X;
+                double dy = dm.wy - p.Pos.Y;
+                double d2 = dx * dx + dy * dy;
+                if (!dm.opened && d2 < 140.0 * 140.0)
+                {
+                    OpenDoorSector(dm.slot, null);
+                }
+                else if (dm.opened && d2 < 34.0 * 34.0)
+                {
+                    TriggerPortal(dm.portalArg);
+                    break;
+                }
+            }
+        }
+    }
+
+    ui void HandleBridgePacket(String pkt)
+    {
+        if (pkt.Length() == 0) return;
+
+        // Directory transition staging -> small atomic NetworkBuffers (never hits buffer limit!)
+        if (pkt.Left(5) == "GO|S|")
+        {
+            Array<String> ps;
+            pkt.Mid(5).Split(ps, "|");
+            if (ps.Size() >= 3)
+            {
+                let buf = new("NetworkBuffer");
+                buf.AddString(ps[0]);
+                buf.AddInt8(clamp(ps[1].ToInt(), 1, 26));
+                buf.AddInt8(ps[2].ToInt());
+                EventHandler.SendNetworkBuffer("DFS_RESET", buf);
+            }
+            return;
+        }
+        if (pkt.Left(5) == "GO|D|")
+        {
+            Array<String> ps;
+            pkt.Mid(5).Split(ps, "|");
+            if (ps.Size() >= 3)
+            {
+                let buf = new("NetworkBuffer");
+                buf.AddInt8(ps[0].ToInt());
+                buf.AddInt8(ps[1].ToInt());
+                buf.AddString(ps[2]);
+                EventHandler.SendNetworkBuffer("DFS_DIR", buf);
+            }
+            return;
+        }
+        if (pkt.Left(5) == "GO|F|")
+        {
+            Array<String> ps;
+            pkt.Mid(5).Split(ps, "|");
+            if (ps.Size() >= 5)
+            {
+                let buf = new("NetworkBuffer");
+                buf.AddString(ps[1]);
+                buf.AddString(ps[2]);
+                buf.AddString(ps[3]);
+                buf.AddString(ps[4]);
+                EventHandler.SendNetworkBuffer("DFS_FILE", buf);
+            }
+            return;
+        }
+        if (pkt == "GO|E")
+        {
+            let buf = new("NetworkBuffer");
+            buf.AddInt8(1);
+            EventHandler.SendNetworkBuffer("DFS_COMMIT", buf);
+            return;
+        }
+
+        // Inspector Viewer packets: V|CLR, V|META|<kind>|<title>|<sub >, V|LN|<cr>|<text>, V|AUD|<play>|<pos>|<dur>|<info>, V|IMG_INIT|<w>|<h>, V|IMG_R|<row>|<hex>
+        if (pkt == "V|CLR")
+        {
+            vKind = "LOADING"; vTitle = ""; vSubtitle = "";
+            vLines.Clear(); vColors.Clear(); vScroll = 0;
+            audPlaying = 0; audPos = 0; audDur = 0; audInfo = "";
+            imgW = 0; imgH = 0; imgRows.Clear();
+            return;
+        }
+        if (pkt.Left(7) == "V|META|")
+        {
+            Array<String> ps;
+            pkt.Mid(7).Split(ps, "|");
+            if (ps.Size() >= 3) { vKind = ps[0]; vTitle = ps[1]; vSubtitle = ps[2]; }
+            return;
+        }
+        if (pkt.Left(5) == "V|LN|")
+        {
+            int bar = pkt.Mid(5).IndexOf("|");
+            if (bar > 0)
+            {
+                vColors.Push(pkt.Mid(5, bar).ToInt());
+                vLines.Push(pkt.Mid(5 + bar + 1));
+            }
+            return;
+        }
+        if (pkt.Left(6) == "V|AUD|")
+        {
+            Array<String> ps;
+            pkt.Mid(6).Split(ps, "|");
+            if (ps.Size() >= 4)
+            {
+                audPlaying = ps[0].ToInt();
+                audPos = ps[1].ToDouble();
+                audDur = ps[2].ToDouble();
+                audInfo = ps[3];
+            }
+            return;
+        }
+        if (pkt.Left(5) == "V|II|")
+        {
+            Array<String> ps;
+            pkt.Mid(5).Split(ps, "|");
+            if (ps.Size() >= 2)
+            {
+                imgW = ps[0].ToInt(); imgH = ps[1].ToInt();
+                imgRows.Clear();
+            }
+            return;
+        }
+        if (pkt.Left(5) == "V|IR|")
+        {
+            int bar = pkt.Mid(5).IndexOf("|");
+            if (bar > 0)
+            {
+                int rowIdx = pkt.Mid(5, bar).ToInt();
+                String rowDat = pkt.Mid(5 + bar + 1);
+                if (rowIdx >= 0 && rowIdx < 64)
+                {
+                    while (imgRows.Size() <= rowIdx) imgRows.Push("");
+                    imgRows[rowIdx] = rowDat;
+                }
+            }
+            return;
+        }
+    }
+
+    override void NetworkCommandProcess(NetworkCommand cmd)
+    {
+        if (cmd.Command == 'DFS_RESET')
+        {
+            currentDir = cmd.ReadString();
+            int sl = cmd.ReadInt8();
+            pendingStartSlot = clamp(sl, 1, 26);
+            hasUp = cmd.ReadInt8();
+            for (int i = 0; i < 12; i++) { dirActive[i] = 0; dirNames[i] = ""; }
+            fileSpecs.Clear();
+        }
+        else if (cmd.Command == 'DFS_DIR')
+        {
+            int idx = cmd.ReadInt8();
+            int act = cmd.ReadInt8();
+            String nm = cmd.ReadString();
+            if (idx >= 0 && idx < 12) { dirActive[idx] = act; dirNames[idx] = nm; }
+        }
+        else if (cmd.Command == 'DFS_FILE')
+        {
+            let fs = new("DoomFileSpec");
+            fs.idx = fileSpecs.Size();
+            fs.tier = cmd.ReadString();
+            fs.cat = cmd.ReadString();
+            fs.sizeStr = cmd.ReadString();
+            fs.name = cmd.ReadString();
+            fileSpecs.Push(fs);
+        }
+        else if (cmd.Command == 'DFS_COMMIT')
+        {
+            int nextSlot = clamp(pendingStartSlot, 1, 26);
+            if (nextSlot == currentSlot) nextSlot = (currentSlot <= 13) ? currentSlot + 13 : currentSlot - 13;
+            Level.ChangeLevel(String.Format("MAP%02d", nextSlot), 0, CHANGELEVEL_NOINTERMISSION);
+        }
+    }
+
+    override void NetworkProcess(ConsoleEvent e)
+    {
+        if (e.Name == "dfs_close_reader")
+        {
+            readerOpen = false;
+            IsUiProcessor = false;
+            RequireMouse = false;
+            Console.Printf("@@DOOMFS:VCLOSE");
+        }
+        else if (e.Name == "dfs_audio_cmd")
+        {
+            if (e.Args[0] == 1) Console.Printf("@@DOOMFS:VCMD:TOGGLE");
+            else if (e.Args[0] == 2) Console.Printf("@@DOOMFS:VCMD:BACK");
+            else if (e.Args[0] == 3) Console.Printf("@@DOOMFS:VCMD:FWD");
+            else if (e.Args[0] == 4) Console.Printf("@@DOOMFS:VCMD:FULL");
+        }
+    }
+
+    override bool UiProcess(UiEvent e)
+    {
+        if (e.Type == UiEvent.Type_Char)
+        {
+            if (e.KeyChar == 0xE001) { inBridge = true; bridgeBuf = ""; return true; }
+            if (inBridge)
+            {
+                if (e.KeyChar == 0xE002) { inBridge = false; HandleBridgePacket(bridgeBuf); bridgeBuf = ""; return true; }
+                bridgeBuf = bridgeBuf .. String.Format("%c", e.KeyChar);
+                return true;
+            }
+        }
+
+        if (!readerOpen) return false;
+        if (e.Type == UiEvent.Type_KeyDown || e.Type == UiEvent.Type_KeyRepeat)
+        {
+            int ch = e.KeyChar;
+            String ks = e.KeyString.MakeUpper();
+            if (ch == 27 || ch == 113 || ch == 81 || ks == "ESCAPE") // Esc / q
+            {
+                EventHandler.SendNetworkEvent("dfs_close_reader", 0);
+                return true;
+            }
+            if (vKind == "AUDIO" || vKind == "VIDEO")
+            {
+                if (ch == 32) { EventHandler.SendNetworkEvent("dfs_audio_cmd", 1); return true; }
+                if (ks == "LEFT" || ch == 97 || ch == 65) { EventHandler.SendNetworkEvent("dfs_audio_cmd", 2); return true; }
+                if (ks == "RIGHT" || ch == 100 || ch == 68) { EventHandler.SendNetworkEvent("dfs_audio_cmd", 3); return true; }
+            }
+            int maxSc = max(0, vLines.Size() - 22);
+            if (ks == "DOWN" || ch == 115 || ch == 106 || ch == 111 || ch == 79) vScroll = min(maxSc, vScroll + 1);
+            else if (ks == "UP" || ch == 119 || ch == 107 || ch == 44 || ch == 60) vScroll = max(0, vScroll - 1);
+            else if (ks == "PGDN") vScroll = min(maxSc, vScroll + 14);
+            else if (ks == "PGUP") vScroll = max(0, vScroll - 14);
+            return true;
+        }
+        return false;
+    }
+
+    ui bool ProjectWorldToScreen(RenderEvent e, Vector3 worldPos, out int sx, out int sy)
+    {
+        Vector3 rel = worldPos - e.ViewPos;
+        double ang = e.ViewAngle;
+        double pitch = e.ViewPitch;
+
+        double fwd = rel.X * cos(ang) + rel.Y * sin(ang);
+        double right = rel.X * sin(ang) - rel.Y * cos(ang);
+
+        double depth = fwd * cos(pitch) - rel.Z * sin(pitch);
+        double up = fwd * sin(pitch) + rel.Z * cos(pitch);
+        if (depth <= 16.0 || depth > 960.0) return false;
+
+        int sw = Screen.GetWidth();
+        int sh = Screen.GetHeight();
+        double aspect = double(sw) / max(1.0, double(sh));
+        double fov = clamp(players[consoleplayer].FOV, 45.0, 125.0);
+        double tanV = tan(fov * 0.5) * 0.75;
+        double tanH = tanV * aspect;
+
+        double ndcX = right / (depth * tanH);
+        double ndcY = -up / (depth * tanV);
+        if (abs(ndcX) > 1.05 || abs(ndcY) > 1.05) return false;
+
+        sx = int(sw * 0.5 * (1.0 + ndcX));
+        sy = int(sh * 0.5 * (1.0 + ndcY));
+        return true;
+    }
+
+    ui void DrawDimRect(int vx, int vy, int vw, int vh, Color col, double alpha)
+    {
+        int sw = Screen.GetWidth();
+        int sh = Screen.GetHeight();
+        Screen.Dim(col, alpha, int(vx * sw / 1280.0), int(vy * sh / 720.0), max(1, int(vw * sw / 1280.0)), max(1, int(vh * sh / 720.0)));
+    }
+
+    ui Font ReadFont()
+    {
+        if (!uiFontCached)
+        {
+            uiFontCached = Font.FindFont("cleanmono");
+            if (!uiFontCached) uiFontCached = NewConsoleFont;
+        }
+        return uiFontCached;
+    }
+
+    ui void DrawDoorPlaque(String texName, String badge, String label, bool active, bool isParent)
+    {
+        Canvas c = TexMan.GetCanvas(texName);
+        if (!c) return;
+        int w = 256, h = 256;
+        c.Clear(0, 0, w, h, Color(255, 43, 38, 29));
+        Color cTrim = Color(255, 81, 72, 51);
+        Color cBrass = isParent ? Color(255, 171, 38, 28) : Color(255, 140, 123, 82);
+        Color cDark = Color(255, 18, 16, 13);
+
+        c.DrawLineFrame(cDark, 4, 4, w - 8, h - 8, 4);
+        c.DrawLineFrame(cTrim, 10, 10, w - 20, h - 20, 3);
+        c.Dim(Color(255, 12, 12, 12), 0.72, 22, 22, 98, h - 44);
+        c.Dim(Color(255, 12, 12, 12), 0.72, 136, 22, 98, h - 44);
+        c.DrawLine(128, 10, 128, h - 10, cDark);
+
+        Font rf = ReadFont();
+        if (!active)
+        {
+            c.Dim(Color(255, 12, 12, 12), 0.55, 16, 98, w - 32, 46);
+            c.DrawText(rf, Font.CR_GREY, 64, 113, "[ SEALED ]");
+            return;
+        }
+
+        // Bold high-contrast brass/charcoal nameplate stamped right onto the steel door
+        c.Dim(Color(255, 12, 12, 12), 0.94, 12, 74, w - 24, 92);
+        c.DrawLineFrame(cBrass, 12, 74, w - 24, 92, 3);
+        c.Dim(cBrass, 0.25, 16, 78, w - 32, 26);
+
+        c.DrawText(rf, isParent ? Font.CR_RED : Font.CR_GOLD, 22, 83, badge);
+
+        String txt = label;
+        if (txt.Length() > 17) txt = txt.Left(15) .. "..";
+        c.DrawText(rf, Font.CR_WHITE, 20, 122, txt);
+    }
+
+    ui void DrawAllDoorPlaques()
+    {
+        DrawDoorPlaque("DIRDUP", "ELEVATOR (UP)", ".. (PARENT)", hasUp != 0, true);
+        for (int i = 0; i < 12; i++)
+        {
+            DrawDoorPlaque(String.Format("DIRD%02d", i), "DIRECTORY", dirNames[i] .. "/", dirActive[i] != 0, false);
+        }
+    }
+
+    ui void RenderPostalReader()
+    {
+        // Classic 90s Doom / Quake / Postal 2 Palette (Charcoal, Olive Brown, Tarnished Brass, CRT Cream, Amber, Rust Red)
+        Color cBase = Color(255, 12, 12, 12);         // #0c0c0c
+        Color cOliveDark = Color(255, 43, 38, 29);   // #2b261d
+        Color cOliveMid = Color(255, 81, 72, 51);    // #514833
+        Color cBrass = Color(255, 140, 123, 82);     // #8c7b52
+        Color cRust = Color(255, 107, 20, 16);       // #6b1410
+
+        int vw = 1280;
+        int vh = 720;
+        int ox = 40, oy = 48, ow = 1200, oh = 612;
+        DrawDimRect(ox - 2, oy - 2, ow + 4, oh + 4, cBrass, 0.94);
+        DrawDimRect(ox, oy, ow, oh, cBase, 0.95);
+        DrawDimRect(ox + 2, oy + 2, ow - 4, 28, cOliveMid, 0.96);
+        DrawDimRect(ox + 2, oy + 32, ow - 4, oh - 58, cOliveDark, 0.45);
+        DrawDimRect(ox + 2, oy + oh - 24, ow - 4, 22, cRust, 0.85);
+
+        Font fnt = ReadFont();
+        String hdrTitle = (vTitle.Length() > 0) ? vTitle : pendingTitle;
+        String hdrSub = (vSubtitle.Length() > 0) ? vSubtitle : pendingSubtitle;
+        Screen.DrawText(fnt, Font.CR_GOLD, ox + 14, oy + 8, hdrTitle, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+        Screen.DrawText(fnt, Font.CR_TAN, ox + 820, oy + 8, hdrSub, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+
+        if (vKind == "AUDIO")
+        {
+            Screen.DrawText(fnt, Font.CR_ORANGE, ox + 36, oy + 90, audPlaying != 0 ? ">> PLAYING AUDIO STREAM" : "|| PAUSED", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            Screen.DrawText(fnt, Font.CR_WHITE, ox + 36, oy + 126, audInfo, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+
+            double frac = (audDur > 0.1) ? clamp(audPos / audDur, 0.0, 1.0) : 0.0;
+            int bw = ow - 72;
+            DrawDimRect(ox + 36, oy + 180, bw, 18, cOliveMid, 0.85);
+            DrawDimRect(ox + 36, oy + 180, max(2, int(bw * frac)), 18, cBrass, 0.95);
+            Screen.DrawText(fnt, Font.CR_TAN, ox + 36, oy + 212, String.Format("%02d:%02d / %02d:%02d", int(audPos) / 60, int(audPos) % 60, int(audDur) / 60, int(audDur) % 60), DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            Screen.DrawText(fnt, Font.CR_TAN, ox + 14, oy + oh - 20, "[SPACE] Play/Pause   [Left/Right] Seek 5s   [ESC / Q] Close & Resume", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            return;
+        }
+
+        if (vKind == "IMAGE" || vKind == "VIDEO")
+        {
+            if (imgW > 0 && imgRows.Size() > 0)
+            {
+                int sw = Screen.GetWidth();
+                int sh = Screen.GetHeight();
+                int cell = max(2, int((min(1080.0 / imgW, 450.0 / max(1, imgH))) * (sh / 720.0)));
+                int startPx = int(sw * 0.5) - (imgW * cell) / 2;
+                int startPy = int((oy + 42) * sh / 720.0);
+
+                for (int r = 0; r < imgRows.Size(); r++)
+                {
+                    String rowStr = imgRows[r];
+                    int cols = min(imgW, rowStr.Length() / 2);
+                    int py = startPy + r * cell;
+                    for (int c = 0; c < cols; c++)
+                    {
+                        int c1 = rowStr.ByteAt(c * 2) - 33;
+                        int c2 = rowStr.ByteAt(c * 2 + 1) - 33;
+                        int val = c1 * 90 + c2;
+                        int rr = clamp(((val >> 8) & 15) * 17, 0, 255);
+                        int gg = clamp(((val >> 4) & 15) * 17, 0, 255);
+                        int bb = clamp((val & 15) * 17, 0, 255);
+                        Screen.Dim(Color(255, rr, gg, bb), 1.0, startPx + c * cell, py, cell, cell);
+                    }
+                }
+            }
+            else
+            {
+                Screen.DrawText(fnt, Font.CR_TAN, ox + 36, oy + 90, vKind == "VIDEO" ? "LOADING HD VIDEO IN DOOM..." : "LOADING HD IMAGE IN DOOM...", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            }
+
+            if (vKind == "VIDEO")
+            {
+                double frac = (audDur > 0.1) ? clamp(audPos / audDur, 0.0, 1.0) : 0.0;
+                int bw = ow - 72;
+                DrawDimRect(ox + 36, oy + oh - 50, bw, 10, cOliveMid, 0.85);
+                DrawDimRect(ox + 36, oy + oh - 50, max(2, int(bw * frac)), 10, cBrass, 0.95);
+                String tStr = String.Format("%02d:%02d / %02d:%02d  %s", int(audPos) / 60, int(audPos) % 60, int(audDur) / 60, int(audDur) % 60, audPlaying != 0 ? "PLAYING" : "PAUSED");
+                Screen.DrawText(fnt, Font.CR_TAN, ox + 36, oy + oh - 68, tStr, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+                Screen.DrawText(fnt, Font.CR_TAN, ox + 14, oy + oh - 20, "[SPACE] Play/Pause   [Left/Right] Seek 5s   [ESC / Q] Close & Resume", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            }
+            else
+            {
+                Screen.DrawText(fnt, Font.CR_TAN, ox + 14, oy + oh - 20, "[ESC / Q] Return to Doom", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            }
+            return;
+        }
+
+        if (vLines.Size() == 0 && (vKind == "" || vKind == "LOADING"))
+        {
+            Screen.DrawText(fnt, Font.CR_TAN, ox + 36, oy + 90, "LOADING FILE CONTENT...", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            Screen.DrawText(fnt, Font.CR_TAN, ox + 14, oy + oh - 20, "[ESC / Q] Return to Doom", DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+            return;
+        }
+
+        int maxVis = 22;
+        int endIdx = min(vLines.Size(), vScroll + maxVis);
+        for (int i = vScroll; i < endIdx; i++)
+        {
+            int row = i - vScroll;
+            int cr = (i < vColors.Size()) ? vColors[i] : Font.CR_TAN;
+            Screen.DrawText(fnt, cr, ox + 16, oy + 40 + row * 24, vLines[i], DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+        }
+        String foot = String.Format("[W/S or Up/Down] Scroll (%d/%d)   [ESC / Q] Return to Doom", min(vLines.Size(), vScroll + 1), max(1, vLines.Size()));
+        Screen.DrawText(fnt, Font.CR_TAN, ox + 14, oy + oh - 20, foot, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+    }
+
+    override void RenderOverlay(RenderEvent e)
+    {
+        if (lastDoorGen != doorGen)
+        {
+            DrawAllDoorPlaques();
+            lastDoorGen = doorGen;
+        }
+
+        Font fnt = ReadFont();
+        let p = players[consoleplayer].mo;
+        int sw = Screen.GetWidth();
+        int sh = Screen.GetHeight();
+        int vw = 1280;
+        int vh = 720;
+
+        // Postal-2 clean top-left current directory HUD + return elevator reminder
+        String mapLabel = String.Format("DIR: %s", currentDir);
+        if (mapLabel.Length() > 58) mapLabel = "DIR: .." .. mapLabel.Mid(mapLabel.Length() - 52);
+        DrawDimRect(8, 6, clamp(mapLabel.Length() * 12 + 24, 340, 820), 42, Color(255, 12, 12, 12), 0.65);
+        Screen.DrawText(fnt, Font.CR_GOLD, 14, 10, mapLabel, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+
+        String dirListTxt = (hasUp != 0) ? "[.. ELEVATOR]  " : "";
+        int shownDirs = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            if (dirActive[i] == 0) continue;
+            if (shownDirs >= 5) { dirListTxt = dirListTxt .. " .."; break; }
+            if (shownDirs > 0) dirListTxt = dirListTxt .. "  ";
+            dirListTxt = dirListTxt .. "[" .. dirNames[i] .. "/]";
+            shownDirs++;
+        }
+        if (dirListTxt.Length() > 0)
+        {
+            Screen.DrawText(fnt, Font.CR_TAN, 14, 28, dirListTxt, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+        }
+
+        if (readerOpen)
+        {
+            RenderPostalReader();
+            return;
+        }
+
+        // Floating names over passive roaming file-monsters (pixel-exact aspect match + dark Doom backing)
+        int lvw = 1024;
+        int lvh = max(360, int(1024.0 * double(sh) / max(1.0, double(sw))));
+        String aimHint = "";
+        int aimCol = Font.CR_TAN;
+        double bestCenterDist = 9999.0;
+
+        if (p)
+        {
+            for (int i = 0; i < spawnedMons.Size(); i++)
+            {
+                let mo = spawnedMons[i];
+                if (!mo || mo.Health <= 0) continue;
+                let tok = DoomFileToken(mo.FindInventory("DoomFileToken"));
+                if (!tok) continue;
+                if (i >= 64 || !monSight[i]) continue;
+
+                int sx, sy;
+                if (!ProjectWorldToScreen(e, (mo.Pos.X, mo.Pos.Y, mo.Pos.Z + mo.Height + 6.0), sx, sy)) continue;
+
+                int cr = Font.CR_TAN;
+                if (tok.fileCat == "BOSS") cr = Font.CR_RED;
+                else if (tok.fileCat == "AUDIO" || tok.fileCat == "VIDEO") cr = Font.CR_GOLD;
+                else if (tok.fileCat == "IMAGE") cr = Font.CR_ORANGE;
+                else if (tok.fileCat == "CODE") cr = Font.CR_GREEN;
+
+                String lbl = tok.fileName;
+                if (lbl.Length() > 24) lbl = lbl.Left(21) .. "..";
+                int tw = fnt.StringWidth(lbl);
+                int vx = int(sx * double(lvw) / sw) - tw / 2;
+                int vy = clamp(int(sy * double(lvh) / sh) - 8, 48, lvh - 48);
+                int boxW = max(24, int((tw + 10) * double(sw) / lvw));
+                int boxH = max(14, int(18 * double(sh) / lvh));
+                int boxX = int((vx - 5) * double(sw) / lvw);
+                int boxY = int((vy - 2) * double(sh) / lvh);
+                Screen.Dim(Color(255, 12, 12, 12), 0.78, boxX, boxY, boxW, boxH);
+                Screen.DrawText(fnt, cr, vx, vy, lbl, DTA_VirtualWidth, lvw, DTA_VirtualHeight, lvh, DTA_KeepRatio, true);
+
+                double cd = abs(sx - sw * 0.5) + abs(sy - sh * 0.5);
+                if (cd < 110.0 && cd < bestCenterDist)
+                {
+                    bestCenterDist = cd;
+                    aimHint = String.Format("[SHOOT] %s (%s - %s)", tok.fileName, tok.fileCat, tok.fileSize);
+                    aimCol = cr;
+                }
+            }
+
+            // Floating labels above nearby active Directory BIGDOOR airlocks
+            let cat = GetCatalog(currentSlot);
+            if (cat)
+            {
+                for (int i = 0; i < cat.doors.Size(); i++)
+                {
+                    let dm = cat.doors[i];
+                    if (!IsDoorActive(dm.portalArg)) continue;
+                    double d2 = (dm.wx - p.Pos.X) * (dm.wx - p.Pos.X) + (dm.wy - p.Pos.Y) * (dm.wy - p.Pos.Y);
+                    if (d2 > 1400.0 * 1400.0) continue;
+
+                    int sx, sy;
+                    if (!ProjectWorldToScreen(e, (dm.wx, dm.wy, dm.wz + 46.0), sx, sy)) continue;
+
+                    String dl = DoorLabel(dm.portalArg);
+                    int cr = (dm.portalArg == 90) ? Font.CR_ORANGE : Font.CR_GOLD;
+                    int tw = fnt.StringWidth(dl);
+                    int vx = int(sx * double(lvw) / sw) - tw / 2;
+                    int vy = clamp(int(sy * double(lvh) / sh) - 8, 48, lvh - 48);
+                    int boxW = max(28, int((tw + 12) * double(sw) / lvw));
+                    int boxH = max(14, int(18 * double(sh) / lvh));
+                    int boxX = int((vx - 6) * double(sw) / lvw);
+                    int boxY = int((vy - 2) * double(sh) / lvh);
+                    Screen.Dim(Color(255, 12, 12, 12), 0.86, boxX, boxY, boxW, boxH);
+                    Screen.DrawText(fnt, cr, vx, vy, dl, DTA_VirtualWidth, lvw, DTA_VirtualHeight, lvh, DTA_KeepRatio, true);
+
+                    if (d2 < 170.0 * 170.0)
+                    {
+                        aimHint = "[WALK / SHOOT] " .. dl;
+                        aimCol = cr;
+                    }
+                }
+            }
+        }
+
+        if (aimHint.Length() > 0)
+        {
+            int vx = (vw / 2) - fnt.StringWidth(aimHint) / 2;
+            Screen.DrawText(fnt, aimCol, vx, 556, aimHint, DTA_VirtualWidth, vw, DTA_VirtualHeight, vh, DTA_KeepRatio, true);
+        }
+    }
+}

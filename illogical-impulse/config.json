@@ -48,7 +48,7 @@
             "type": "auto"
         },
         "shaderWallpaper": {
-            "effect": 4,
+            "effect": 0,
             "mode": "off",
             "palette": "rainbow"
         },
@@ -132,7 +132,7 @@
         "splitSide": "left",
         "thumbnailPath": "",
         "wallpaperAnimation": "magic",
-        "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_73l7l9.png",
+        "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_8g67pk.png",
         "widgets": {
             "blurRadius": 32,
             "blurWidgets": false,
@@ -189,9 +189,9 @@
                 "showOnlyWhenLocked": false,
                 "style": "cookie",
                 "styleLocked": "cookie",
-                "x": 1130,
-                "y": 310,
-                "z": 10
+                "x": 1656,
+                "y": 348,
+                "z": 12
             },
             "customImage": {
                 "enable": false,
@@ -216,6 +216,13 @@
                 "y": 300,
                 "z": 0
             },
+            "doomExplorer": {
+                "enable": true,
+                "placementStrategy": "free",
+                "x": 48,
+                "y": 456,
+                "z": 13
+            },
             "glass": {
                 "enable": true,
                 "haze": 2,
@@ -239,9 +246,9 @@
             "images": {
                 "enable": false,
                 "placementStrategy": "free",
-                "x": 400,
-                "y": 100,
-                "z": 0
+                "x": 600,
+                "y": 180,
+                "z": 13
             },
             "media": {
                 "backgroundShape": "Cookie4Sided",
@@ -270,7 +277,7 @@
                 "vertical": false,
                 "x": 36,
                 "y": 168,
-                "z": 4
+                "z": 11
             },
             "shadow": true,
             "sticker": {
@@ -283,9 +290,9 @@
                 "placementStrategy": "free",
                 "rotation": 0,
                 "size": 200,
-                "x": 400,
-                "y": 100,
-                "z": 0
+                "x": 540,
+                "y": 120,
+                "z": 13
             },
             "timers": {
                 "enable": false,
@@ -525,6 +532,12 @@
         "distroIcon": "google-gemini-symbolic",
         "iconColor": "onLayer0",
         "iconsPath": ""
+    },
+    "displays": {
+        "alignment": "start",
+        "clamshell": true,
+        "direction": "left",
+        "primary": "HDMI-A-1"
     },
     "dock": {
         "backgroundColor": "layer0",

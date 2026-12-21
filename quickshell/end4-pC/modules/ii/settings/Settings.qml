@@ -173,6 +173,11 @@ Scope {
         target: "settings"
         function toggle(): void { GlobalStates.settingsOpen = !GlobalStates.settingsOpen; }
         function open(): void   { GlobalStates.settingsOpen = true; }
+        function openDisplays(): void {
+            Displays.refresh();
+            if (Displays.hasExternalMonitor) GlobalStates.dashboardPage = 5;
+            GlobalStates.settingsOpen = true;
+        }
         function close(): void  { GlobalStates.settingsOpen = false; }
     }
 
@@ -180,5 +185,19 @@ Scope {
         name: "settingsToggle"
         description: "Toggles settings panel"
         onPressed: GlobalStates.settingsOpen = !GlobalStates.settingsOpen;
+    }
+
+    CompositorGlobalShortcut {
+        name: "displaysDashboardOpen"
+        description: "Opens Displays dashboard tab in Settings"
+        onPressed: {
+            Displays.refresh();
+            if (Displays.hasExternalMonitor) {
+                GlobalStates.dashboardPage = 5;
+                GlobalStates.settingsOpen = true;
+            } else {
+                GlobalStates.displayProjectOpen = !GlobalStates.displayProjectOpen;
+            }
+        }
     }
 }

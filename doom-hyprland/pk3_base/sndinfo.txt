@@ -1,0 +1,4 @@
+player/step1 STEP1
+player/step2 STEP2
+$random player/footstep { player/step1 player/step2 }
+$volume player/footstep 0.40

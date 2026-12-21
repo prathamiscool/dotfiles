@@ -20,6 +20,7 @@ import qs.modules.ii.background.widgets.notes
 import qs.modules.ii.background.widgets.todo
 import qs.modules.ii.background.widgets.timers
 import qs.modules.ii.background.widgets.customtext
+import qs.modules.ii.background.widgets.doomexplorer
 
 Item {
     id: root
@@ -36,6 +37,7 @@ Item {
             { key: "visualizer" },
             { key: "customImage" },
             { key: "imageCard" },
+            { key: "doomExplorer" },
             { key: "sticker" },
             { key: "calendar" },
             { key: "weather" },
@@ -66,9 +68,10 @@ Item {
             sourceComponent: {
                 switch (loaderDelegate.modelData.key) {
                     case "visualizer":  return visualizerComp
-                    case "customImage": return customImageComp
-                    case "imageCard":   return imageCardComp
-                    case "sticker":     return stickerComp
+                    case "customImage":  return customImageComp
+                    case "imageCard":    return imageCardComp
+                    case "doomExplorer": return doomExplorerComp
+                    case "sticker":      return stickerComp
                     case "calendar":    return calendarComp
                     case "weather":     return weatherComp
                     case "clock":       return clockComp
@@ -117,6 +120,17 @@ Item {
     Component {
         id: imageCardComp
         ImageCardWidget {
+            screenWidth: root.screen.width
+            screenHeight: root.screen.height
+            scaledScreenWidth: root.screen.width
+            scaledScreenHeight: root.screen.height
+            wallpaperScale: 1
+            wallpaperItem: root.wallpaperItem
+        }
+    }
+    Component {
+        id: doomExplorerComp
+        DoomExplorerWidget {
             screenWidth: root.screen.width
             screenHeight: root.screen.height
             scaledScreenWidth: root.screen.width

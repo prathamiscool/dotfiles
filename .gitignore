@@ -28,6 +28,12 @@ fish/fish_variables
 !quickshell/flame-border/
 !quickshell/flame-border/**
 
+!doom-hyprland/
+!doom-hyprland/**
+doom-hyprland/.git/
+doom-hyprland/runtime/fan_maps_cache.pkl
+doom-hyprland/__pycache__/
+
 !illogical-impulse/
 !illogical-impulse/**
 

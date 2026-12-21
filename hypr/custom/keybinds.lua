@@ -77,3 +77,18 @@ for i = 1, 10 do
         hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i), follow = false }))
     end, { description = "Window: Send to workspace " .. i })
 end
+
+--##! Extended Display, Win+P Project Switcher & Native Clamshell Mode
+hl.bind("SUPER + ALT + D", hl.dsp.global("quickshell:displayProjectToggle"),
+    { description = "Display: Win+P Project switcher" })
+hl.bind("XF86Display", hl.dsp.global("quickshell:displayProjectToggle"),
+    { description = "Display: Win+P Project switcher" })
+hl.bind("SUPER + SHIFT + D", hl.dsp.global("quickshell:displaysDashboardOpen"),
+    { description = "Display: Open Displays dashboard" })
+
+hl.bind("switch:on:Lid Switch",
+    hl.dsp.exec_cmd("~/.config/hypr/custom/scripts/lid_clamshell.sh close"),
+    { locked = true, description = "Display: Clamshell close -> External monitor only" })
+hl.bind("switch:off:Lid Switch",
+    hl.dsp.exec_cmd("~/.config/hypr/custom/scripts/lid_clamshell.sh open"),
+    { locked = true, description = "Display: Clamshell open -> Restore laptop screen" })

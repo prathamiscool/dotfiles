@@ -27,6 +27,26 @@ Item {
     readonly property int settingsPage: 4
     readonly property int presetsPage: 2
     readonly property int mediaPage: 3
+    readonly property int displaysPage: 5
+
+    Connections {
+        target: Displays
+        function onHasExternalMonitorChanged() {
+            if (!Displays.hasExternalMonitor && (root.currentPage === root.displaysPage || root.pendingPage === root.displaysPage)) {
+                root.goToPage(root.homePage);
+            }
+        }
+    }
+
+    Connections {
+        target: GlobalStates
+        function onDashboardPageChanged() {
+            if (GlobalStates.settingsOpen && GlobalStates.dashboardPage !== root.pendingPage) {
+                if (GlobalStates.dashboardPage === root.displaysPage && !Displays.hasExternalMonitor) return;
+                root.goToPage(GlobalStates.dashboardPage);
+            }
+        }
+    }
     readonly property bool mediaVisible: currentPage === mediaPage && mediaState.displayedArtFilePath !== ""
     readonly property var mediaColors: mediaVisible ? mediaState.blendedColors : Appearance.colors
 
@@ -141,9 +161,13 @@ Item {
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
             activateSelected();
         } else if (event.key === Qt.Key_Tab) {
-            goToPage((pendingPage + 1) % pageNames.length);
+            const pages = root.visiblePages;
+            const cur = Math.max(0, pages.findIndex(p => p.id === pendingPage));
+            goToPage(pages[(cur + 1) % pages.length].id);
         } else if (event.key === Qt.Key_Backtab) {
-            goToPage((pendingPage - 1 + pageNames.length) % pageNames.length);
+            const pages = root.visiblePages;
+            const cur = Math.max(0, pages.findIndex(p => p.id === pendingPage));
+            goToPage(pages[(cur - 1 + pages.length) % pages.length].id);
         } else if (currentPage === homePage && homeLoader.item?.typing) {
             return;
         } else if ((isSearchablePage || currentPage === homePage) && typedCharacter(event)) {
@@ -156,12 +180,14 @@ Item {
     }
 
     readonly property var pageNames: [
-        { name: Translation.tr("Home"), icon: "home" },
-        { name: Translation.tr("Wallpapers"), icon: "wallpaper" },
-        { name: Translation.tr("Presets"), icon: "hallway" },
-        { name: Translation.tr("Media"), icon: "play_circle" },
-        { name: Translation.tr("Settings"), icon: "settings" }
+        { id: homePage,       name: Translation.tr("Home"),       icon: "home",        available: true },
+        { id: wallpapersPage, name: Translation.tr("Wallpapers"), icon: "wallpaper",   available: true },
+        { id: presetsPage,    name: Translation.tr("Presets"),    icon: "hallway",     available: true },
+        { id: mediaPage,      name: Translation.tr("Media"),      icon: "play_circle", available: true },
+        { id: settingsPage,   name: Translation.tr("Settings"),   icon: "settings",    available: true },
+        { id: displaysPage,   name: Translation.tr("Displays"),   icon: "monitor",     available: Displays.hasExternalMonitor }
     ]
+    readonly property var visiblePages: pageNames.filter(p => p.available)
 
     readonly property var layouts: [
         [[2, 2], [1, 1], [1, 1], [1, 1], [1, 1], [2, 1], [1, 1], [1, 1]],
@@ -193,7 +219,7 @@ Item {
     }
 
     function buildPage(page) {
-        if (page === mediaPage || page === homePage || page === settingsPage || page === wallpapersPage || page === presetsPage) return [];
+        if (page === mediaPage || page === homePage || page === settingsPage || page === wallpapersPage || page === presetsPage || page === displaysPage) return [];
         const spans = layouts[page % layouts.length];
         const pool = page === wallpapersPage ? shuffled(Wallpapers.wallpapers) : [];
         return spans.map((s, i) => {
@@ -337,7 +363,7 @@ Item {
                 glass: !ui.media
 
                 Repeater {
-                    model: root.pageNames
+                    model: root.visiblePages
 
                     delegate: RippleButton {
                         id: navBtn
@@ -347,8 +373,8 @@ Item {
                         implicitHeight: 38
                         implicitWidth: navContentRow.implicitWidth + 28
                         buttonRadius: height / 2
-                        toggled: root.pendingPage === index
-                        onClicked: root.goToPage(index)
+                        toggled: root.pendingPage === modelData.id
+                        onClicked: root.goToPage(modelData.id)
                         colBackgroundToggled: ui.accent
                         colBackgroundToggledHover: ui.accentHover
                         colRippleToggled: ui.accentActive
@@ -570,7 +596,7 @@ Item {
             id: boxGrid
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: root.currentPage !== root.mediaPage && root.currentPage !== root.homePage && root.currentPage !== root.settingsPage && root.currentPage !== root.wallpapersPage && root.currentPage !== root.presetsPage
+            visible: root.currentPage !== root.mediaPage && root.currentPage !== root.homePage && root.currentPage !== root.settingsPage && root.currentPage !== root.wallpapersPage && root.currentPage !== root.presetsPage && root.currentPage !== root.displaysPage
             columns: 4
             rowSpacing: 12
             columnSpacing: 12
@@ -723,6 +749,19 @@ Item {
                 colors: root.mediaColors
                 pager: root
                 blurSource: dashboardArt
+                staggerMs: root.staggerMs
+            }
+        }
+
+        Loader {
+            id: displaysLoader
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: active
+            active: root.currentPage === root.displaysPage
+
+            sourceComponent: DashboardDisplaysPage {
+                pager: root
                 staggerMs: root.staggerMs
             }
         }
