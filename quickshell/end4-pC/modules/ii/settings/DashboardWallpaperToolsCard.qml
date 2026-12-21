@@ -63,8 +63,9 @@ DashboardCard {
                     required property var modelData
 
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1
                     implicitHeight: 40
+                    leftPadding: 10
+                    rightPadding: 10
                     buttonRadius: 20
                     colBackground: modelData.primary ? Appearance.colors.colPrimary : Qt.rgba(1, 1, 1, 0.14)
                     colBackgroundHover: modelData.primary ? Appearance.colors.colPrimaryHover : Qt.rgba(1, 1, 1, 0.26)
@@ -78,18 +79,20 @@ DashboardCard {
                     }
 
                     contentItem: RowLayout {
-                        spacing: 6
+                        spacing: 5
 
                         Item { Layout.fillWidth: true }
                         MaterialSymbol {
                             text: tool.modelData.icon
-                            iconSize: 18
+                            iconSize: 17
                             color: tool.modelData.primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
                         }
                         StyledText {
+                            Layout.maximumWidth: Math.max(20, tool.availableWidth - 22)
                             text: tool.modelData.label
                             font.pixelSize: Appearance.font.pixelSize.small
                             font.weight: Font.Medium
+                            elide: Text.ElideRight
                             color: tool.modelData.primary ? Appearance.colors.colOnPrimary : Appearance.colors.colOnPrimaryContainer
                         }
                         Item { Layout.fillWidth: true }

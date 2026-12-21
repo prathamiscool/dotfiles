@@ -33,13 +33,16 @@ apply_kitty() {
     echo "Template file not found for Kitty theme. Skipping that."
     return
   fi
-  # Copy template
   mkdir -p "$STATE_DIR"/user/generated/terminal
-  cp "$SCRIPT_DIR/terminal/kitty-theme.conf" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
-  # Apply colors
+  local tmp_conf sed_script
+  tmp_conf="$(mktemp "$STATE_DIR/user/generated/terminal/.kitty-theme.conf.XXXXXX")"
+  sed_script=""
   for i in "${!colorlist[@]}"; do
-    sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
+    sed_script+="s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g;"
   done
+  sed_script+='s/#\$[A-Za-z0-9_]* #/#888888/g;'
+  sed "$sed_script" "$SCRIPT_DIR/terminal/kitty-theme.conf" > "$tmp_conf"
+  mv -f "$tmp_conf" "$STATE_DIR"/user/generated/terminal/kitty-theme.conf
 
   # Reload. SIGUSR1 makes kitty re-read its whole config, which also resets the
   # font size (zoom) of every window. Where remote control is reachable
@@ -59,15 +62,16 @@ apply_anyterm() {
     echo "Template file not found for Terminal. Skipping that."
     return
   fi
-  # Copy template
   mkdir -p "$STATE_DIR"/user/generated/terminal
-  cp "$SCRIPT_DIR/terminal/sequences.txt" "$STATE_DIR"/user/generated/terminal/sequences.txt
-  # Apply colors
+  local tmp_seq sed_script
+  tmp_seq="$(mktemp "$STATE_DIR/user/generated/terminal/.sequences.txt.XXXXXX")"
+  sed_script=""
   for i in "${!colorlist[@]}"; do
-    sed -i "s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g" "$STATE_DIR"/user/generated/terminal/sequences.txt
+    sed_script+="s/${colorlist[$i]} #/${colorvalues[$i]#\#}/g;"
   done
-
-  sed -i "s/\$alpha/$term_alpha/g" "$STATE_DIR/user/generated/terminal/sequences.txt"
+  sed_script+="s/\\\$alpha/$term_alpha/g;"
+  sed "$sed_script" "$SCRIPT_DIR/terminal/sequences.txt" > "$tmp_seq"
+  mv -f "$tmp_seq" "$STATE_DIR"/user/generated/terminal/sequences.txt
 
   for file in /dev/pts/*; do
     if [[ $file =~ ^/dev/pts/[0-9]+$ ]]; then

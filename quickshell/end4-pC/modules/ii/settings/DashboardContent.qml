@@ -778,6 +778,43 @@ Item {
 
                 RippleButton {
                     implicitHeight: 38
+                    implicitWidth: paletteBtnRow.implicitWidth + 24
+                    buttonRadius: 19
+                    toggled: Config.options.appearance.useComplementaryColors
+                    glass: !ui.media
+                    colBackground: ui.surface
+                    colBackgroundHover: ui.hover
+                    colBackgroundToggled: ui.container
+                    colBackgroundToggledHover: ui.hover
+                    onClicked: {
+                        Config.options.appearance.useComplementaryColors = !Config.options.appearance.useComplementaryColors;
+                        root.forceActiveFocus();
+                    }
+
+                    contentItem: RowLayout {
+                        id: paletteBtnRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        MaterialSymbol {
+                            text: Config.options.appearance.useComplementaryColors ? "invert_colors" : "palette"
+                            iconSize: 18
+                            color: Config.options.appearance.useComplementaryColors ? ui.fgContainer : ui.fgSurface
+                        }
+
+                        StyledText {
+                            text: Config.options.appearance.useComplementaryColors
+                                ? Translation.tr("Colors: Complementary")
+                                : Translation.tr("Colors: Original")
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            font.weight: Font.Medium
+                            color: Config.options.appearance.useComplementaryColors ? ui.fgContainer : ui.fgSurface
+                        }
+                    }
+                }
+
+                RippleButton {
+                    implicitHeight: 38
                     implicitWidth: wpBtnRow.implicitWidth + 24
                     buttonRadius: 19
                     toggled: wpFooter.editorOpen

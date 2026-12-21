@@ -108,6 +108,7 @@ Singleton {
             property JsonObject appearance: JsonObject {
                 property string uiBackground: "themed"
                 property bool extraBackgroundTint: true
+                property bool useComplementaryColors: true
                 property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
                 property JsonObject icons: JsonObject {
                     property string theme: "Tela"

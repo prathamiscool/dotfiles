@@ -62,10 +62,11 @@ Singleton {
             }
             picked.push(fb);
         }
+        const hueOffset = (Config.options?.appearance?.useComplementaryColors ?? true) ? 0.50 : 0.0;
         return [
-            root._complementaryColor(picked[0], 0.50, 0.84, 0.56),
-            root._complementaryColor(picked[1], 0.50, 0.82, 0.55),
-            root._complementaryColor(picked[2], 0.50, 0.84, 0.58)
+            root._complementaryColor(picked[0], hueOffset, 0.84, 0.56),
+            root._complementaryColor(picked[1], hueOffset, 0.82, 0.55),
+            root._complementaryColor(picked[2], hueOffset, 0.84, 0.58)
         ];
     }
     property real wallpaperVibrancy: (wallColorQuant.colors[0]?.hslSaturation + wallColorQuant.colors[0]?.hslLightness) / 2
