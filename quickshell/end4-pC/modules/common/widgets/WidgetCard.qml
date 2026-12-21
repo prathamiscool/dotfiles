@@ -51,6 +51,8 @@ Rectangle {
         property real fade: root.fadeRatio
         property real audioEnergy: GlobalStates.stripeAudioEnergy
         property real audioBeat: GlobalStates.stripeAudioBeat
+        property real audioCentroid: GlobalStates.stripeAudioCentroid
+        property vector4d audioBands: GlobalStates.stripeAudioBands
         property vector4d radii: Qt.vector4d(root.radius, root.radius, root.radius, root.radius)
         property vector2d size: Qt.vector2d(width, height)
         property vector2d screenPos: Qt.vector2d((root.widget?.x ?? 0) + root.x, (root.widget?.y ?? 0) + root.y)

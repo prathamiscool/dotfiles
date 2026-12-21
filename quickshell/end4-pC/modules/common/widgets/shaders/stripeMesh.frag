@@ -10,6 +10,8 @@ layout(std140, binding = 0) uniform buf {
     float fade;
     float audioEnergy;
     float audioBeat;
+    float audioCentroid;
+    vec4 audioBands;
     vec4 radii;
     vec2 size;
     vec2 screenPos;
@@ -116,48 +118,65 @@ void main() {
         }
     }
 
-    vec2 uv = (qt_TexCoord0 * size + screenPos * 0.55) / vec2(210.0, 170.0);
-    float t = time * 1.15;
-    float warpGain = 1.55 + 0.70 * audioEnergy + 0.85 * audioBeat;
+    float bass = audioBands.x;
+    float mid = audioBands.y;
+    float presence = audioBands.z;
+    float treble = audioBands.w;
 
-    // Audio-synced double domain warp
+    // Gentle deep-current zoom swell from bass; flow direction tilts smoothly with song brightness/pitch
+    float zoom = 1.0 - 0.10 * bass;
+    vec2 uv = ((qt_TexCoord0 * size + screenPos * 0.55) / vec2(215.0, 175.0)) * zoom;
+    float tilt = (audioCentroid - 0.45) * 1.25;
+    vec2 driftDir = vec2(cos(tilt), sin(tilt));
+    float t = time * 1.05;
+
+    // Layer 1 (Mids: vocals / piano / guitar): smooth, sustained primary fluid body
+    float midWarp = 1.15 + 1.15 * mid + 0.35 * bass;
     vec2 q = vec2(
-        snoise(vec3(uv * 0.95 + vec2(t * 0.18, -t * 0.12), t * 0.35)),
-        snoise(vec3(uv * 0.95 + vec2(5.2, 1.3) + vec2(-t * 0.14, t * 0.16), t * 0.32))
+        snoise(vec3(uv * 0.92 + vec2(t * 0.17, -t * 0.11) + driftDir * (0.18 * mid), t * 0.30)),
+        snoise(vec3(uv * 0.92 + vec2(5.2, 1.3) + vec2(-t * 0.13, t * 0.15) - driftDir * (0.14 * bass), t * 0.28))
     );
-    vec2 r = vec2(
-        snoise(vec3(uv * 1.15 + warpGain * q + vec2(1.7, 9.2), t * 0.45)),
-        snoise(vec3(uv * 1.15 + warpGain * q + vec2(8.3, 2.8), t * 0.42))
-    );
-    float flow = snoise(vec3(uv * 1.05 + (1.75 + 0.6 * audioBeat) * r, t * 0.40));
-    float beatRipple = sin(length(p) * 0.022 - t * 2.2) * 0.08 * audioBeat;
-    flow += beatRipple;
 
-    // Multi-color iridescent Aurora complements
-    float satBoost = 1.45 + 0.25 * audioEnergy;
+    // Layer 2 (Presence: melodic leads / synths / strings): curling harmonic currents
+    float leadWarp = 1.35 + 1.35 * presence + 0.45 * mid;
+    vec2 r = vec2(
+        snoise(vec3(uv * 1.18 + midWarp * q + vec2(1.7, 9.2) + driftDir * (0.28 * presence), t * 0.42)),
+        snoise(vec3(uv * 1.18 + midWarp * q + vec2(8.3, 2.8) + vec2(-driftDir.y, driftDir.x) * (0.24 * presence), t * 0.39))
+    );
+
+    // Layer 3 (Combined musical contour + delicate treble micro-shimmer along wave crests)
+    float flow = snoise(vec3(uv * 1.06 + leadWarp * r, t * 0.38));
+    float micro = snoise(vec3(uv * 2.45 + r * 1.9, t * 0.65)) * (0.16 * treble + 0.06 * presence);
+    flow += micro;
+
+    // Musical timbre colors: warmth/depth on bass+mids, iridescent pitch shifts as centroid & leads climb
+    float satBoost = 1.38 + 0.30 * mid + 0.22 * presence;
     vec3 cA = saturate(color1.rgb, satBoost);
     vec3 cB = saturate(color2.rgb, satBoost);
     vec3 cC = saturate(color3.rgb, satBoost);
-    vec3 cD = saturate(hueShift(cA, 0.95 + 0.40 * sin(t * 0.7)), 1.40);
-    vec3 cE = saturate(hueShift(cB, -0.95 + 0.40 * cos(t * 0.6)), 1.40);
-    vec3 cF = saturate(mix(cA, cC, 0.5 + 0.5 * sin(flow * 2.5)), 1.50);
+    float pitchShift = (audioCentroid - 0.42) * 1.35 + 0.35 * sin(t * 0.55);
+    vec3 cD = saturate(hueShift(cA, 0.85 + pitchShift), 1.42);
+    vec3 cE = saturate(hueShift(cB, -0.85 + pitchShift * 0.8), 1.42);
+    vec3 cF = saturate(mix(cA, cC, 0.5 + 0.5 * sin(flow * 2.3 + presence * 1.8)), 1.50);
 
-    float w1 = smoothstep(-0.45, 0.55, q.x);
+    float w1 = smoothstep(-0.45, 0.55, q.x + 0.16 * (mid - bass));
     float w2 = smoothstep(-0.40, 0.55, r.y);
     float w3 = smoothstep(-0.35, 0.60, flow);
     float w4 = smoothstep(-0.30, 0.65, r.x - q.y * 0.6);
 
     vec3 col = mix(cA, cB, w1);
-    col = mix(col, cC, w2 * 0.78);
-    col = mix(col, cD, w3 * 0.68);
-    col = mix(col, cE, w4 * 0.62);
-    col = mix(col, cF, smoothstep(0.15, 0.85, length(r) * 0.75) * 0.55);
+    col = mix(col, cC, w2 * (0.62 + 0.30 * presence));
+    col = mix(col, cD, w3 * (0.55 + 0.25 * mid));
+    col = mix(col, cE, w4 * (0.50 + 0.28 * audioCentroid));
+    col = mix(col, cF, smoothstep(0.15, 0.85, length(r) * 0.75) * (0.45 + 0.25 * presence));
 
     float crest = smoothstep(0.18, 0.88, flow * 0.55 + length(r) * 0.45);
     float shadow = smoothstep(-0.65, 0.15, q.y * 0.6 + flow * 0.4);
-    col *= 0.62 + 0.44 * shadow;
-    col += mix(cA, cF, 0.5) * pow(crest, 1.7) * (0.36 + 0.40 * audioBeat + 0.20 * audioEnergy);
+    col *= 0.58 + 0.42 * shadow + 0.12 * bass;
+    // Melodic glow along wave crests + crystalline treble sheen instead of flat beat flashes
+    col += mix(cB, cF, 0.55) * pow(crest, 1.8) * (0.28 + 0.42 * mid + 0.45 * presence);
+    col += mix(cC, vec3(1.0), 0.22) * pow(crest, 2.8) * (0.48 * treble);
 
-    float alpha = (0.56 + 0.18 * crest + 0.12 * audioBeat) * fade * cover;
+    float alpha = clamp((0.52 + 0.16 * crest + 0.10 * mid + 0.08 * presence) * fade, 0.0, 0.88) * cover;
     fragColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha) * qt_Opacity;
 }

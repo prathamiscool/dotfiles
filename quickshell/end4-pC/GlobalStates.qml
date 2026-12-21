@@ -88,6 +88,11 @@ Singleton {
     readonly property string musicShaderMode: Config.options?.appearance?.musicShaderMode ?? "trippy"
     property real stripeShaderTime: 0
     property real stripeAudioBass: 0
+    property real stripeAudioMid: 0
+    property real stripeAudioPresence: 0
+    property real stripeAudioTreble: 0
+    property real stripeAudioCentroid: 0.45
+    property vector4d stripeAudioBands: Qt.vector4d(stripeAudioBass, stripeAudioMid, stripeAudioPresence, stripeAudioTreble)
     property real stripeAudioEnergy: 0
     property real stripeAudioBeat: 0
     property real _stripeBassAvg: 0
@@ -100,32 +105,49 @@ Singleton {
         onTriggered: {
             const dt = Math.min(frameTime, 0.05);
             const pts = root.visualizerPoints;
-            let bassSum = 0;
-            let bassCount = 0;
-            let energySum = 0;
-            let energyCount = 0;
+            let bassSum = 0, bassN = 0;
+            let midSum = 0, midN = 0;
+            let presSum = 0, presN = 0;
+            let trebSum = 0, trebN = 0;
+            let weightedFreq = 0, totalSpec = 0;
+
             if (pts && pts.length > 0) {
-                const bEnd = Math.min(6, pts.length);
-                for (let i = 0; i < bEnd; i++) {
-                    bassSum += pts[i];
-                    bassCount++;
-                }
-                const eEnd = Math.min(32, pts.length);
-                for (let i = 0; i < eEnd; i++) {
-                    energySum += pts[i];
-                    energyCount++;
+                const n = pts.length;
+                for (let i = 0; i < n; i++) {
+                    const v = Math.max(0, pts[i]);
+                    if (i < 6) { bassSum += v; bassN++; }
+                    else if (i < 19) { midSum += v; midN++; }
+                    else if (i < 34) { presSum += v; presN++; }
+                    else { trebSum += v; trebN++; }
+                    weightedFreq += v * (i / Math.max(1, n - 1));
+                    totalSpec += v;
                 }
             }
-            const bassRaw = bassCount > 0 ? Math.min(1, (bassSum / bassCount) / 620) : 0;
-            const energyRaw = energyCount > 0 ? Math.min(1, (energySum / energyCount) / 520) : 0;
-            root.stripeAudioBass += (bassRaw - root.stripeAudioBass) * Math.min(1, dt * 10);
-            root.stripeAudioEnergy += (energyRaw - root.stripeAudioEnergy) * Math.min(1, dt * 8);
-            root._stripeBassAvg += (bassRaw - root._stripeBassAvg) * Math.min(1, dt * 1.8);
-            if (bassRaw > root._stripeBassAvg * 1.25 + 0.04 && bassRaw > 0.20) {
-                root.stripeAudioBeat = Math.min(1, root.stripeAudioBeat + (bassRaw - root._stripeBassAvg) * 1.8);
+
+            const bassRaw = bassN > 0 ? Math.min(1, (bassSum / bassN) / 560) : 0;
+            const midRaw = midN > 0 ? Math.min(1, (midSum / midN) / 420) : 0;
+            const presRaw = presN > 0 ? Math.min(1, (presSum / presN) / 340) : 0;
+            const trebRaw = trebN > 0 ? Math.min(1, (trebSum / trebN) / 260) : 0;
+            const centroidRaw = totalSpec > 1e-3 ? Math.min(1, Math.max(0, weightedFreq / totalSpec * 1.45)) : root.stripeAudioCentroid;
+
+            // Smooth dual-envelope tracking: expressive attack, lyrical sustain on vocals/melody
+            root.stripeAudioBass += (bassRaw - root.stripeAudioBass) * Math.min(1, dt * (bassRaw > root.stripeAudioBass ? 7.5 : 3.2));
+            root.stripeAudioMid += (midRaw - root.stripeAudioMid) * Math.min(1, dt * (midRaw > root.stripeAudioMid ? 11.0 : 4.2));
+            root.stripeAudioPresence += (presRaw - root.stripeAudioPresence) * Math.min(1, dt * (presRaw > root.stripeAudioPresence ? 13.0 : 4.8));
+            root.stripeAudioTreble += (trebRaw - root.stripeAudioTreble) * Math.min(1, dt * (trebRaw > root.stripeAudioTreble ? 15.0 : 6.0));
+            root.stripeAudioCentroid += (centroidRaw - root.stripeAudioCentroid) * Math.min(1, dt * 4.5);
+
+            const musicalEnergy = 0.22 * root.stripeAudioBass + 0.38 * root.stripeAudioMid + 0.26 * root.stripeAudioPresence + 0.14 * root.stripeAudioTreble;
+            root.stripeAudioEnergy += (musicalEnergy - root.stripeAudioEnergy) * Math.min(1, dt * 6.5);
+
+            root._stripeBassAvg += (bassRaw - root._stripeBassAvg) * Math.min(1, dt * 1.5);
+            if (bassRaw > root._stripeBassAvg * 1.28 + 0.05 && bassRaw > 0.25) {
+                root.stripeAudioBeat = Math.min(1, root.stripeAudioBeat + (bassRaw - root._stripeBassAvg) * 0.9);
             }
-            root.stripeAudioBeat *= Math.exp(-dt * 4.5);
-            root.stripeShaderTime += dt * (0.09 + 0.42 * root.stripeAudioEnergy + 0.35 * root.stripeAudioBeat);
+            root.stripeAudioBeat *= Math.exp(-dt * 3.8);
+
+            // Advance fluid phase steadily with vocals, chords, and melody rather than drum spikes
+            root.stripeShaderTime += dt * (0.075 + 0.26 * root.stripeAudioMid + 0.22 * root.stripeAudioPresence + 0.08 * root.stripeAudioTreble + 0.08 * root.stripeAudioBass);
         }
     }
     property bool desktopWidgetKeyboardFocus: false

@@ -49,10 +49,12 @@ Item {
         root.fade += ((playing ? 1 : 0) - root.fade) * Math.min(1, dt * (playing ? 4 : 1.5));
 
         let bassNow = 0;
+        let midNow = 0;
         for (let i = 0; i < root.maxBands; i++) {
             const target = playing && i < src.length ? Math.min(1, src[i] / root.maxValue * root.sensitivity) : 0;
             const level = root.levels[i];
-            root.levels[i] = level + (target - level) * Math.min(1, dt * (target > level ? 18 : 5));
+            // Lyrical sustain: snappy enough for plucked strings/notes, smooth release for vocals & chords
+            root.levels[i] = level + (target - level) * Math.min(1, dt * (target > level ? 14 : 4.2));
             if (root.levels[i] >= root.peaks[i]) {
                 root.peaks[i] = root.levels[i];
                 root.peakHold[i] = 0.35;
@@ -62,13 +64,17 @@ Item {
                 root.peaks[i] = Math.max(root.levels[i], root.peaks[i] - dt * 0.45);
             }
             if (i < 4) bassNow += target / 4;
+            if (i >= 6 && i < 24) midNow += target / 18;
         }
 
-        // A beat is bass energy rising well above its recent average
-        root.bassAverage += (bassNow - root.bassAverage) * Math.min(1, dt * 1.5);
-        if (bassNow > root.bassAverage * 1.3 + 0.04 && bassNow > 0.25)
-            root.bass = Math.min(1, root.bass + (bassNow - root.bassAverage) * 2.5);
-        root.bass *= Math.exp(-dt * 5);
+        // Advance shader phase smoothly with vocal/instrument sustain alongside clock time
+        root.time += dt * (0.28 + 0.55 * midNow);
+
+        // Soft low-end warmth instead of sharp drum flashes
+        root.bassAverage += (bassNow - root.bassAverage) * Math.min(1, dt * 1.4);
+        if (bassNow > root.bassAverage * 1.25 + 0.05 && bassNow > 0.25)
+            root.bass = Math.min(1, root.bass + (bassNow - root.bassAverage) * 1.2);
+        root.bass *= Math.exp(-dt * 3.6);
 
         root.frame();
         if (!playing && root.fade < 0.002) {

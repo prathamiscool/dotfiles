@@ -117,36 +117,40 @@ void main() {
     for (int layer = 0; layer < 3; layer++) {
         float l = float(layer);
         float x = uv.x;
-        float a = smoothSpectrum(mirrored(x) * 0.92 + 0.045 * l);
+        float mx = mirrored(x);
+        // Split 3 Aurora curtains into musical instrument registers:
+        // layer 0: Bass & warm chords (0.00..0.42), layer 1: Vocals & guitar/piano (0.12..0.64), layer 2: Melodic leads & treble shimmer (0.36..0.96)
+        float bandPos = layer == 0
+            ? (mx * 0.42)
+            : (layer == 1 ? (0.12 + mx * 0.52) : (0.36 + mx * 0.60));
+        float a = smoothSpectrum(bandPos);
 
-        // Multi-harmonic wild dancing aurora waves
-        float w1 = sin(x * aspect * (1.4 + 0.7 * l) + time * (0.55 + 0.18 * l) + l * 2.1);
-        float w2 = cos(x * aspect * (2.9 - 0.5 * l) - time * (0.75 + 0.22 * l) + l * 4.3);
-        float w3 = sin(x * aspect * (4.6 + 0.9 * l) + time * (0.95 + 0.15 * l) + a * 3.0);
+        // Flowing instrument-driven silk waves
+        float w1 = sin(x * aspect * (1.35 + 0.65 * l) + time * (0.48 + 0.20 * l) + l * 2.1);
+        float w2 = cos(x * aspect * (2.6 - 0.45 * l) - time * (0.62 + 0.18 * l) + l * 4.3);
+        float w3 = sin(x * aspect * (4.1 + 0.85 * l) + time * (0.82 + 0.14 * l) + a * 3.4);
         float swell = 0.50 * w1 + 0.32 * w2 + 0.18 * w3;
 
-        // Flush at bottom edge (0.015..0.065 base), taller dynamic peaks up the screen
-        float h = max(0.01, (0.015 + 0.025 * l) + a * (0.64 - 0.06 * l) + (0.055 + 0.04 * a) * swell);
-        h *= 1.0 + 0.18 * bass;
+        float h = max(0.01, (0.015 + 0.025 * l) + a * (0.64 - 0.05 * l) + (0.055 + 0.05 * a) * swell);
+        h *= 1.0 + 0.06 * bass;
 
         float d = y - h;
-        // Shimmering vertical curtains with secondary fast-drifting ray interference
-        float r1 = noise1D(x * resolution.x / (14.0 + 5.0 * l) + time * (0.75 + 0.25 * l) + l * 17.0);
-        float r2 = noise1D(x * resolution.x / (26.0 + 7.0 * l) - time * (0.55 + 0.20 * l) + l * 31.0);
-        float rays = 0.25 + 0.75 * pow(0.6 * r1 + 0.4 * r2, 1.7);
+        // Shimmering vertical curtains scaled subtly by instrument richness in each register
+        float r1 = noise1D(x * resolution.x / (14.0 + 5.0 * l) + time * (0.65 + 0.22 * l) + l * 17.0);
+        float r2 = noise1D(x * resolution.x / (26.0 + 7.0 * l) - time * (0.48 + 0.18 * l) + l * 31.0);
+        float rays = 0.25 + 0.75 * pow(0.6 * r1 + 0.4 * r2, 1.65);
 
-        float height = 0.28 + 0.58 * a;
+        float height = 0.28 + 0.60 * a;
         float curtain = exp(-max(d, 0.0) / height) * rays * smoothstep(-0.04, 0.04, d);
         float ribbon = exp(-(d * d) / 0.0018) * 0.95;
 
-        // Connected all the way down to the bottom edge with zero gap
         float below = d < 0.0 ? rays * (0.55 + 0.60 * a) * exp(d / 0.38) : 0.0;
         float edgeGlow = exp(-y / 0.08) * rays * (0.35 + 0.60 * a);
 
-        float energy = (curtain * (0.42 + 1.05 * a) + ribbon * (0.35 + 1.1 * a) + below * (0.38 + 0.58 * a) + edgeGlow * 0.35) * (1.0 - 0.16 * l);
+        float energy = (curtain * (0.42 + 1.12 * a) + ribbon * (0.35 + 1.15 * a) + below * (0.38 + 0.60 * a) + edgeGlow * 0.35) * (1.0 - 0.14 * l);
 
         vec3 c = mix(color1.rgb, color2.rgb, clamp(y / max(h + height * 0.4, 0.05), 0.0, 1.0));
-        c = mix(c, color3.rgb, 0.30 * l);
+        c = mix(c, color3.rgb, 0.34 * l + 0.14 * a * l);
         c = saturate(c, 1.65);
 
         light += c * energy;
@@ -155,6 +159,6 @@ void main() {
 
     float top = smoothstep(1.0, 0.72, y);
     float k = top * fade;
-    light = vec3(1.0) - exp(-light * (1.05 + 0.50 * bass));
+    light = vec3(1.0) - exp(-light * (1.12 + 0.16 * bass));
     fragColor = vec4(light * k, clamp(coverage * k, 0.0, 0.64)) * qt_Opacity;
 }

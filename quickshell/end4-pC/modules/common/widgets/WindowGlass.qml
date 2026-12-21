@@ -236,6 +236,8 @@ Item {
                 property real fade: GlobalStates.stripeShaderFade
                 property real audioEnergy: GlobalStates.stripeAudioEnergy
                 property real audioBeat: GlobalStates.stripeAudioBeat
+                property real audioCentroid: GlobalStates.stripeAudioCentroid
+                property vector4d audioBands: GlobalStates.stripeAudioBands
                 property vector4d radii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
                 property vector2d size: Qt.vector2d(width, height)
                 property vector2d screenPos: Qt.vector2d(-wallpaperImage.x, -wallpaperImage.y)
