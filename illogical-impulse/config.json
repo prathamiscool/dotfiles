@@ -39,13 +39,18 @@
             "preventBreezeOverride": true,
             "theme": "Tela"
         },
-        "musicShaderMode": "extraTrippy",
+        "musicShaderMode": "none",
         "palette": {
             "accentColor": "",
             "namedScheme": "",
             "namedSchemePrimary": "",
             "namedSchemeSecondary": "",
             "type": "auto"
+        },
+        "shaderWallpaper": {
+            "effect": 4,
+            "mode": "off",
+            "palette": "rainbow"
         },
         "transparency": {
             "automatic": true,
@@ -184,9 +189,9 @@
                 "showOnlyWhenLocked": false,
                 "style": "cookie",
                 "styleLocked": "cookie",
-                "x": 1631,
+                "x": 1130,
                 "y": 310,
-                "z": 2
+                "z": 10
             },
             "customImage": {
                 "enable": false,

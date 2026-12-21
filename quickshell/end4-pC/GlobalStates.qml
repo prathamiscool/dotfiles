@@ -86,6 +86,32 @@ Singleton {
     property list<real> visualizerPoints: []
     readonly property bool musicPlaying: MprisController.isPlaying
     readonly property string musicShaderMode: Config.options?.appearance?.musicShaderMode ?? "trippy"
+    readonly property string shaderWallMode: Config.options?.appearance?.shaderWallpaper?.mode ?? "off"
+    readonly property int shaderWallEffect: Config.options?.appearance?.shaderWallpaper?.effect ?? 0
+    readonly property string shaderWallPalette: Config.options?.appearance?.shaderWallpaper?.palette ?? "auto"
+    readonly property bool shaderWallManualOn: shaderWallMode === "on" || shaderWallMode === "always"
+    readonly property bool shaderWallActive: shaderWallManualOn
+        || (musicShaderMode === "extraTrippy" && musicPlaying)
+    readonly property var _paletteMap: ({
+        "cyber":   ["#00f5d4", "#7b2cbf", "#ff006e"],
+        "solar":   ["#ff4d00", "#ffb703", "#d90429"],
+        "ocean":   ["#00bbf9", "#00f5d4", "#3a0ca3"],
+        "vapor":   ["#ff2a85", "#00e5ff", "#8338ec"],
+        "emerald": ["#2ec4b6", "#80ed99", "#184e77"],
+        "crimson": ["#e63946", "#ffbe0b", "#7209b7"],
+        "rose":    ["#ff758f", "#b5179e", "#4361ee"]
+    })
+    function paletteColor(pal, slot) {
+        const entry = _paletteMap[pal];
+        if (entry && entry[slot]) return entry[slot];
+        if (slot === 0) return Appearance.colors.colCompPrimary;
+        if (slot === 1) return Appearance.colors.colCompSecondary;
+        return Appearance.colors.colCompTertiary;
+    }
+    readonly property real shaderWallRainbow: (shaderWallManualOn && shaderWallPalette === "rainbow") ? 1.0 : 0.0
+    readonly property color shaderWallColor1: shaderWallManualOn ? paletteColor(shaderWallPalette, 0) : Appearance.colors.colCompPrimary
+    readonly property color shaderWallColor2: shaderWallManualOn ? paletteColor(shaderWallPalette, 1) : Appearance.colors.colCompSecondary
+    readonly property color shaderWallColor3: shaderWallManualOn ? paletteColor(shaderWallPalette, 2) : Appearance.colors.colCompTertiary
     property real stripeShaderTime: 0
     property real stripeAudioBass: 0
     property real stripeAudioMid: 0
@@ -97,7 +123,7 @@ Singleton {
     property real stripeAudioBeat: 0
     property real _stripeBassAvg: 0
     property real stripeShaderFade: (musicPlaying && (musicShaderMode === "trippy" || musicShaderMode === "extraTrippy")) ? 1 : 0
-    property real extraTrippyWallpaperFade: musicShaderMode === "extraTrippy" ? 1 : 0
+    property real extraTrippyWallpaperFade: shaderWallActive ? 1 : 0
     Behavior on stripeShaderFade {
         NumberAnimation { duration: 1100; easing.type: Easing.InOutSine }
     }

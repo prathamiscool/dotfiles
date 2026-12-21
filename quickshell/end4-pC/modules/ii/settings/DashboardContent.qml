@@ -817,14 +817,17 @@ Item {
                     id: musicShaderPill
                     readonly property var modes: ["none", "aurora", "trippy", "extraTrippy"]
                     readonly property var labels: [Translation.tr("None"), Translation.tr("Aurora"), Translation.tr("Trippy"), Translation.tr("Extra")]
-                    readonly property int modeIdx: Math.max(0, modes.indexOf(Config.options.appearance.musicShaderMode ?? "trippy"))
+                    readonly property int modeIdx: {
+                        const idx = modes.indexOf(Config.options.appearance.musicShaderMode ?? "trippy");
+                        return Math.max(0, idx);
+                    }
 
                     implicitHeight: 38
                     implicitWidth: shaderPillRow.implicitWidth + 20
                     radius: 19
                     color: ui.surface
                     border.width: 1
-                    border.color: musicShaderPill.modeIdx === 3 ? ui.accent : Qt.rgba(1, 1, 1, 0.14)
+                    border.color: Qt.rgba(1, 1, 1, 0.14)
 
                     function setIdx(idx) {
                         const clamped = Math.max(0, Math.min(3, idx));
@@ -845,10 +848,9 @@ Item {
 
                         Item {
                             id: shaderSliderWrap
-                            implicitWidth: 204
+                            implicitWidth: 192
                             implicitHeight: 30
 
-                            // Background track
                             Rectangle {
                                 id: shaderTrack
                                 anchors.left: parent.left

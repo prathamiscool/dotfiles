@@ -199,6 +199,18 @@ Item {
             }
         }
 
+        DashboardShaderWallpaperCard {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 108
+            Layout.minimumHeight: 108
+            Layout.maximumHeight: 108
+            pager: root.pager
+            staggerMs: root.staggerMs
+            animIndex: 4
+            travelX: 0
+            travelY: 80
+        }
+
         StyledGridView {
             id: grid
             Layout.fillWidth: true

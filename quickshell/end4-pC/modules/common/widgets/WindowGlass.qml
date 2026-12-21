@@ -187,7 +187,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        active: root.live && !!root.scr && root.wallpaper !== ""
+        active: root.live && !!root.scr && (root.wallpaper !== "" || GlobalStates.extraTrippyWallpaperFade > 0.002)
 
         sourceComponent: Item {
             Image {
@@ -197,7 +197,7 @@ Item {
                 height: root.scr.height
                 x: -(root.winX + root.origin.x)
                 y: -(root.winY + root.origin.y)
-                source: "file://" + root.wallpaper
+                source: root.wallpaper !== "" ? "file://" + root.wallpaper : ""
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(Math.ceil(root.scr.width * root.scr.devicePixelRatio), Math.ceil(root.scr.height * root.scr.devicePixelRatio))
                 mipmap: true
@@ -205,9 +205,65 @@ Item {
                 cache: true
             }
 
+            Item {
+                id: shaderGlassBackdrop
+                visible: false
+                width: parent.width
+                height: parent.height
+                layer.enabled: GlobalStates.extraTrippyWallpaperFade > 0.002
+
+                Image {
+                    visible: GlobalStates.extraTrippyWallpaperFade < 0.999
+                    x: wallpaperImage.x
+                    y: wallpaperImage.y
+                    width: wallpaperImage.width
+                    height: wallpaperImage.height
+                    source: wallpaperImage.source
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize: wallpaperImage.sourceSize
+                    mipmap: true
+                    asynchronous: true
+                    cache: true
+                }
+
+                Item {
+                    anchors.fill: parent
+                    opacity: GlobalStates.extraTrippyWallpaperFade
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: Qt.rgba(Appearance.colors.colLayer0.r * 0.35, Appearance.colors.colLayer0.g * 0.35, Appearance.colors.colLayer0.b * 0.35, 1.0)
+                    }
+
+                    ShaderEffect {
+                        anchors.fill: parent
+                        visible: GlobalStates.extraTrippyWallpaperFade > 0.002 && width > 0 && height > 0
+                        blending: true
+
+                        property real time: GlobalStates.stripeShaderTime
+                        property real fade: 1.0
+                        property real audioEnergy: GlobalStates.stripeAudioEnergy
+                        property real audioBeat: GlobalStates.stripeAudioBeat
+                        property real audioCentroid: GlobalStates.stripeAudioCentroid
+                        property real effectStyle: GlobalStates.shaderWallEffect
+                        property real rainbowMix: GlobalStates.shaderWallRainbow
+                        property vector4d audioBands: GlobalStates.stripeAudioBands
+                        property vector4d radii: Qt.vector4d(0, 0, 0, 0)
+                        property vector2d size: Qt.vector2d(width, height)
+                        property vector2d screenPos: Qt.vector2d(root.winX + root.origin.x, root.winY + root.origin.y)
+                        property color baseColor: Appearance.colors.colCompPrimaryContainer
+                        property color color1: GlobalStates.shaderWallColor1
+                        property color color2: GlobalStates.shaderWallColor2
+                        property color color3: GlobalStates.shaderWallColor3
+
+                        fragmentShader: Qt.resolvedUrl("shaders/stripeMesh.frag.qsb")
+                    }
+                }
+            }
+
             FrostedGlass {
                 anchors.fill: parent
-                blurSource: wallpaperImage
+                blurSource: GlobalStates.extraTrippyWallpaperFade > 0.002 ? shaderGlassBackdrop : wallpaperImage
                 cardRadius: root.cardRadius
                 topLeftRadius: root.topLeftRadius
                 topRightRadius: root.topRightRadius
@@ -237,14 +293,16 @@ Item {
                 property real audioEnergy: GlobalStates.stripeAudioEnergy
                 property real audioBeat: GlobalStates.stripeAudioBeat
                 property real audioCentroid: GlobalStates.stripeAudioCentroid
+                property real effectStyle: GlobalStates.shaderWallEffect
+                property real rainbowMix: GlobalStates.shaderWallRainbow
                 property vector4d audioBands: GlobalStates.stripeAudioBands
                 property vector4d radii: Qt.vector4d(root.topLeftRadius, root.topRightRadius, root.bottomRightRadius, root.bottomLeftRadius)
                 property vector2d size: Qt.vector2d(width, height)
-                property vector2d screenPos: Qt.vector2d(-wallpaperImage.x, -wallpaperImage.y)
+                property vector2d screenPos: Qt.vector2d(root.winX + root.origin.x, root.winY + root.origin.y)
                 property color baseColor: Appearance.colors.colCompPrimaryContainer
-                property color color1: Appearance.colors.colCompPrimary
-                property color color2: Appearance.colors.colCompSecondary
-                property color color3: Appearance.colors.colCompTertiary
+                property color color1: GlobalStates.shaderWallColor1
+                property color color2: GlobalStates.shaderWallColor2
+                property color color3: GlobalStates.shaderWallColor3
 
                 fragmentShader: Qt.resolvedUrl("shaders/stripeMesh.frag.qsb")
             }

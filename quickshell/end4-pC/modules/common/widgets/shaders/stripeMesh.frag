@@ -11,6 +11,8 @@ layout(std140, binding = 0) uniform buf {
     float audioEnergy;
     float audioBeat;
     float audioCentroid;
+    float effectStyle;
+    float rainbowMix;
     vec4 audioBands;
     vec4 radii;
     vec2 size;
@@ -106,6 +108,10 @@ vec3 hueShift(vec3 col, float angle) {
     return col * cosA + cross(k, col) * sin(angle) + k * dot(k, col) * (1.0 - cosA);
 }
 
+vec3 rainbowPalette(float phase) {
+    return 0.55 + 0.45 * cos(6.28318 * (phase + vec3(0.0, 0.33, 0.67)));
+}
+
 void main() {
     vec2 p = qt_TexCoord0 * size - size * 0.5;
     float cover = 1.0;
@@ -123,45 +129,77 @@ void main() {
     float presence = audioBands.z;
     float treble = audioBands.w;
 
-    // Gentle deep-current zoom swell from bass; flow direction tilts smoothly with song brightness/pitch
     float zoom = 1.0 - 0.10 * bass;
-    vec2 uv = ((qt_TexCoord0 * size + screenPos * 0.55) / vec2(215.0, 175.0)) * zoom;
+    vec2 worldPx = qt_TexCoord0 * size + screenPos;
+    vec2 uv = (worldPx / vec2(235.0, 190.0)) * zoom;
     float tilt = (audioCentroid - 0.45) * 1.25;
     vec2 driftDir = vec2(cos(tilt), sin(tilt));
     float t = time * 1.05;
+    int style = int(floor(effectStyle + 0.5));
 
-    // Layer 1 (Mids: vocals / piano / guitar): smooth, sustained primary fluid body
+    // Base instrument-driven domain warp shared across effects
     float midWarp = 1.15 + 1.15 * mid + 0.35 * bass;
     vec2 q = vec2(
         snoise(vec3(uv * 0.92 + vec2(t * 0.17, -t * 0.11) + driftDir * (0.18 * mid), t * 0.30)),
         snoise(vec3(uv * 0.92 + vec2(5.2, 1.3) + vec2(-t * 0.13, t * 0.15) - driftDir * (0.14 * bass), t * 0.28))
     );
-
-    // Layer 2 (Presence: melodic leads / synths / strings): curling harmonic currents
     float leadWarp = 1.35 + 1.35 * presence + 0.45 * mid;
     vec2 r = vec2(
         snoise(vec3(uv * 1.18 + midWarp * q + vec2(1.7, 9.2) + driftDir * (0.28 * presence), t * 0.42)),
         snoise(vec3(uv * 1.18 + midWarp * q + vec2(8.3, 2.8) + vec2(-driftDir.y, driftDir.x) * (0.24 * presence), t * 0.39))
     );
-
-    // Layer 3 (Combined musical contour + delicate treble micro-shimmer along wave crests)
     float flow = snoise(vec3(uv * 1.06 + leadWarp * r, t * 0.38));
-    float micro = snoise(vec3(uv * 2.45 + r * 1.9, t * 0.65)) * (0.16 * treble + 0.06 * presence);
-    flow += micro;
 
-    // Musical timbre colors: warmth/depth on bass+mids, iridescent pitch shifts as centroid & leads climb
-    float satBoost = 1.38 + 0.30 * mid + 0.22 * presence;
+    // Style-specific spatial distortion & energy shaping
+    float crest = 0.0;
+    float pattern = flow;
+    if (style == 1) {
+        // 1: Aurora Nebula — billowing layered ribbons & star-dust filaments
+        float neb1 = snoise(vec3(uv * 0.65 + q * 0.85 + vec2(t * 0.10, 0.0), t * 0.22));
+        float neb2 = snoise(vec3(uv * 1.95 + r * 1.45, t * 0.52));
+        float ribbon = exp(-pow(abs(neb1 * 1.5 + neb2 * 0.6) * 2.2, 2.0));
+        pattern = neb1 * 0.6 + neb2 * 0.4;
+        crest = clamp(ribbon * 0.95 + smoothstep(0.3, 0.9, neb2) * 0.45, 0.0, 1.0);
+    } else if (style == 2) {
+        // 2: Prism Facets — crystalline diamond symmetries & refractive folds
+        vec2 k = abs(fract(uv * 0.85 + q * (0.45 + 0.35 * mid)) - 0.5);
+        float angle = atan(k.y, k.x) * 3.0 + t * 0.6 + presence * 2.2;
+        float facet = abs(sin(angle) * cos(length(k) * 7.5 - t * 1.1 + flow * 2.4));
+        pattern = facet * 1.4 - 0.7;
+        crest = smoothstep(0.45, 0.98, facet + 0.25 * r.x);
+    } else if (style == 3) {
+        // 3: Synth Ripples — concentric melodic contour waves
+        float d1 = length(uv - vec2(2.8, 2.2) - q * 0.9);
+        float d2 = length(uv - vec2(5.2, 3.6) + r * 0.8);
+        float wave = sin(d1 * 5.2 - t * 2.4 + mid * 2.0) * 0.55 + cos(d2 * 6.4 - t * 1.9 + presence * 2.4) * 0.45;
+        pattern = wave * 0.75 + flow * 0.35;
+        crest = smoothstep(0.35, 0.95, abs(wave) + 0.2 * treble);
+    } else if (style == 4) {
+        // 4: Lava Flow — deep viscous plasma cells & bright molten veins
+        float cell = abs(snoise(vec3(uv * 1.25 + q * 1.35, t * 0.34)));
+        float vein = 1.0 - smoothstep(0.0, 0.34 + 0.14 * mid, cell);
+        pattern = snoise(vec3(uv * 0.85 + r * 1.1, t * 0.26));
+        crest = clamp(vein * 1.15 + smoothstep(0.25, 0.85, flow) * 0.25, 0.0, 1.0);
+    } else {
+        // 0: Liquid Silk (Stripe default)
+        float micro = snoise(vec3(uv * 2.45 + r * 1.9, t * 0.65)) * (0.16 * treble + 0.06 * presence);
+        pattern = flow + micro;
+        crest = smoothstep(0.18, 0.88, pattern * 0.55 + length(r) * 0.45);
+    }
+
+    // Palette mixing (+ optional Rainbow full-spectrum blend)
+    float satBoost = 1.42 + 0.28 * mid + 0.22 * presence;
     vec3 cA = saturate(color1.rgb, satBoost);
     vec3 cB = saturate(color2.rgb, satBoost);
     vec3 cC = saturate(color3.rgb, satBoost);
     float pitchShift = (audioCentroid - 0.42) * 1.35 + 0.35 * sin(t * 0.55);
     vec3 cD = saturate(hueShift(cA, 0.85 + pitchShift), 1.42);
     vec3 cE = saturate(hueShift(cB, -0.85 + pitchShift * 0.8), 1.42);
-    vec3 cF = saturate(mix(cA, cC, 0.5 + 0.5 * sin(flow * 2.3 + presence * 1.8)), 1.50);
+    vec3 cF = saturate(mix(cA, cC, 0.5 + 0.5 * sin(pattern * 2.3 + presence * 1.8)), 1.50);
 
     float w1 = smoothstep(-0.45, 0.55, q.x + 0.16 * (mid - bass));
     float w2 = smoothstep(-0.40, 0.55, r.y);
-    float w3 = smoothstep(-0.35, 0.60, flow);
+    float w3 = smoothstep(-0.35, 0.60, pattern);
     float w4 = smoothstep(-0.30, 0.65, r.x - q.y * 0.6);
 
     vec3 col = mix(cA, cB, w1);
@@ -170,13 +208,17 @@ void main() {
     col = mix(col, cE, w4 * (0.50 + 0.28 * audioCentroid));
     col = mix(col, cF, smoothstep(0.15, 0.85, length(r) * 0.75) * (0.45 + 0.25 * presence));
 
-    float crest = smoothstep(0.18, 0.88, flow * 0.55 + length(r) * 0.45);
-    float shadow = smoothstep(-0.65, 0.15, q.y * 0.6 + flow * 0.4);
-    col *= 0.58 + 0.42 * shadow + 0.12 * bass;
-    // Melodic glow along wave crests + crystalline treble sheen instead of flat beat flashes
-    col += mix(cB, cF, 0.55) * pow(crest, 1.8) * (0.28 + 0.42 * mid + 0.45 * presence);
-    col += mix(cC, vec3(1.0), 0.22) * pow(crest, 2.8) * (0.48 * treble);
+    if (rainbowMix > 0.01) {
+        vec3 rb1 = rainbowPalette(pattern * 0.42 + q.x * 0.28 + t * 0.07);
+        vec3 rb2 = rainbowPalette(r.y * 0.38 + crest * 0.35 - t * 0.05);
+        col = mix(col, mix(rb1, rb2, 0.45), rainbowMix * 0.92);
+    }
 
-    float alpha = clamp((0.52 + 0.16 * crest + 0.10 * mid + 0.08 * presence) * fade, 0.0, 0.88) * cover;
+    float shadow = smoothstep(-0.65, 0.15, q.y * 0.6 + pattern * 0.4);
+    col *= 0.56 + 0.44 * shadow + 0.12 * bass;
+    col += mix(cB, cF, 0.55) * pow(crest, 1.75) * (0.28 + 0.42 * mid + 0.45 * presence);
+    col += mix(cC, vec3(1.0), 0.25) * pow(crest, 2.7) * (0.46 * treble + 0.18 * rainbowMix);
+
+    float alpha = clamp((0.54 + 0.18 * crest + 0.10 * mid + 0.08 * presence) * fade, 0.0, 0.92) * cover;
     fragColor = vec4(clamp(col, 0.0, 1.0) * alpha, alpha) * qt_Opacity;
 }

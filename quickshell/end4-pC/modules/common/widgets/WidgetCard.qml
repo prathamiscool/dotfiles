@@ -52,14 +52,16 @@ Rectangle {
         property real audioEnergy: GlobalStates.stripeAudioEnergy
         property real audioBeat: GlobalStates.stripeAudioBeat
         property real audioCentroid: GlobalStates.stripeAudioCentroid
+        property real effectStyle: GlobalStates.shaderWallEffect
+        property real rainbowMix: GlobalStates.shaderWallRainbow
         property vector4d audioBands: GlobalStates.stripeAudioBands
         property vector4d radii: Qt.vector4d(root.radius, root.radius, root.radius, root.radius)
         property vector2d size: Qt.vector2d(width, height)
         property vector2d screenPos: Qt.vector2d((root.widget?.x ?? 0) + root.x, (root.widget?.y ?? 0) + root.y)
         property color baseColor: root.tint
-        property color color1: Appearance.colors.colCompPrimary
-        property color color2: Appearance.colors.colCompSecondary
-        property color color3: Appearance.colors.colCompTertiary
+        property color color1: GlobalStates.shaderWallColor1
+        property color color2: GlobalStates.shaderWallColor2
+        property color color3: GlobalStates.shaderWallColor3
 
         fragmentShader: Qt.resolvedUrl("shaders/stripeMesh.frag.qsb")
     }

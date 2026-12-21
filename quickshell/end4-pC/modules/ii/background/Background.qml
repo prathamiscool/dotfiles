@@ -305,14 +305,16 @@ Variants {
                     property real audioEnergy: GlobalStates.stripeAudioEnergy
                     property real audioBeat: GlobalStates.stripeAudioBeat
                     property real audioCentroid: GlobalStates.stripeAudioCentroid
+                    property real effectStyle: GlobalStates.shaderWallEffect
+                    property real rainbowMix: GlobalStates.shaderWallRainbow
                     property vector4d audioBands: GlobalStates.stripeAudioBands
                     property vector4d radii: Qt.vector4d(0, 0, 0, 0)
                     property vector2d size: Qt.vector2d(width, height)
                     property vector2d screenPos: Qt.vector2d(0, 0)
                     property color baseColor: Appearance.colors.colCompPrimaryContainer
-                    property color color1: Appearance.colors.colCompPrimary
-                    property color color2: Appearance.colors.colCompSecondary
-                    property color color3: Appearance.colors.colCompTertiary
+                    property color color1: GlobalStates.shaderWallColor1
+                    property color color2: GlobalStates.shaderWallColor2
+                    property color color3: GlobalStates.shaderWallColor3
 
                     fragmentShader: Qt.resolvedUrl("../../common/widgets/shaders/stripeMesh.frag.qsb")
                 }

@@ -110,6 +110,11 @@ Singleton {
                 property bool extraBackgroundTint: true
                 property bool useComplementaryColors: true
                 property string musicShaderMode: "trippy"
+                property JsonObject shaderWallpaper: JsonObject {
+                    property string mode: "off"    // "off" | "on"
+                    property int effect: 0         // 0: Liquid | 1: Nebula | 2: Prism | 3: Ripples | 4: Lava
+                    property string palette: "auto"
+                }
                 property int fakeScreenRounding: 2 // 0: None | 1: Always | 2: When not fullscreen
                 property JsonObject icons: JsonObject {
                     property string theme: "Tela"
