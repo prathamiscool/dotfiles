@@ -72,7 +72,7 @@ AbstractBackgroundWidget {
                 text: statCard.label
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnPrimaryContainer
-                opacity: 0.6
+                opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.6
             }
         }
     }

@@ -14,7 +14,7 @@ Item {
     readonly property string tintChoice: Config.options.background.widgets.glass.tint ?? "transparent"
     readonly property bool tintOverride: tintChoice !== "transparent"
     readonly property color washColor: tintOverride ? Appearance.getColorFromName(tintChoice) : tint
-    readonly property real washOpacity: tintOverride ? Config.options.background.widgets.glass.tintStrength : tintOpacity
+    readonly property real washOpacity: tintOverride ? Math.max(Config.options.background.widgets.glass.tintStrength, tintOpacity) : tintOpacity
     readonly property real rimWidth: Config.options.background.widgets.glass.rimWidth
     readonly property real pull: Config.options.background.widgets.glass.pull
     readonly property real split: Config.options.background.widgets.glass.split

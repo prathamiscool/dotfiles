@@ -62,6 +62,7 @@ Singleton {
 
     readonly property string borderActiveKey: "general:col:active_border"
     readonly property string borderInactiveKey: "general:col:inactive_border"
+    readonly property string acrylicTintKey: "decoration:blur:acrylic:tint"
 
     // Hyprland wants rgba(RRGGBBAA) without a leading '#'. Only the RGB of the
     // palette color is kept: some Appearance colors carry an alpha that encodes
@@ -83,6 +84,8 @@ Singleton {
             Appearance.getColorFromName(opts.activeRole), opts.activeOpacity)
         entries[root.borderInactiveKey] = root.toHyprColor(
             Appearance.getColorFromName(opts.inactiveRole), opts.inactiveOpacity)
+        entries[root.acrylicTintKey] = root.toHyprColor(
+            Appearance.getColorFromName(opts.activeRole), 0.16)
         return entries
     }
 

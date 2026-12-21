@@ -133,7 +133,7 @@ AbstractBackgroundWidget {
             color: parent.isToday
                 ? Appearance.colors.colOnPrimary
                 : Appearance.colors.colOnLayer0
-            opacity: parent.currentMonth ? 1.0 : 0.3
+            opacity: parent.currentMonth ? 1.0 : (Config.options.background.widgets.glass.enable ? 0.48 : 0.3)
         }
     }
 
@@ -355,7 +355,7 @@ AbstractBackgroundWidget {
                             font.pixelSize: Appearance.font.pixelSize.smaller
                             font.weight: Font.Bold
                             color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.6
                             text: modelData
                         }
                     }
@@ -364,7 +364,7 @@ AbstractBackgroundWidget {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.55 : 0.8)
                     radius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {
@@ -444,7 +444,7 @@ AbstractBackgroundWidget {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                    color: ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.55 : 0.8)
                     radius: (Appearance.rounding?.verylarge ?? 30) - 8
 
                     ColumnLayout {

@@ -725,5 +725,219 @@ Item {
                 staggerMs: root.staggerMs
             }
         }
+
+        Item {
+            id: wpFooter
+            Layout.fillWidth: true
+            implicitHeight: 40
+
+            readonly property int intervalMs: Config.options.wallpaperSelector.changeInterval ?? 0
+            property bool editorOpen: false
+            property string unit: (intervalMs > 0 && intervalMs % 60000 !== 0) ? "sec" : "min"
+
+            function formatLabel() {
+                if (intervalMs <= 0) return Translation.tr("Wallpaper timer: Off");
+                if (intervalMs % 60000 === 0) return Translation.tr("Wallpaper timer: %1 min").arg(Math.round(intervalMs / 60000));
+                return Translation.tr("Wallpaper timer: %1 sec").arg(Math.round(intervalMs / 1000));
+            }
+
+            function valueForUnit() {
+                if (intervalMs <= 0) return "0";
+                return unit === "sec"
+                    ? String(Math.max(5, Math.round(intervalMs / 1000)))
+                    : String(Math.max(1, Math.round(intervalMs / 60000)));
+            }
+
+            function applyInput() {
+                const raw = parseInt(wpInput.text, 10);
+                if (isNaN(raw) || raw <= 0) {
+                    Config.options.wallpaperSelector.changeInterval = 0;
+                    wpInput.text = "0";
+                    return;
+                }
+                if (unit === "sec") {
+                    const clamped = Math.max(5, raw);
+                    Config.options.wallpaperSelector.changeInterval = clamped * 1000;
+                    wpInput.text = String(clamped);
+                } else {
+                    const clamped = Math.max(1, raw);
+                    Config.options.wallpaperSelector.changeInterval = clamped * 60000;
+                    wpInput.text = String(clamped);
+                }
+            }
+
+            onIntervalMsChanged: {
+                if (intervalMs > 0) unit = (intervalMs % 60000 !== 0) ? "sec" : "min";
+                if (!wpInput.activeFocus) wpInput.text = valueForUnit();
+            }
+
+            RowLayout {
+                anchors.centerIn: parent
+                spacing: 8
+
+                RippleButton {
+                    implicitHeight: 38
+                    implicitWidth: wpBtnRow.implicitWidth + 24
+                    buttonRadius: 19
+                    toggled: wpFooter.editorOpen
+                    glass: !ui.media
+                    colBackground: ui.surface
+                    colBackgroundHover: ui.hover
+                    colBackgroundToggled: ui.container
+                    colBackgroundToggledHover: ui.hover
+                    onClicked: {
+                        wpFooter.editorOpen = !wpFooter.editorOpen;
+                        if (wpFooter.editorOpen) {
+                            wpInput.text = wpFooter.valueForUnit();
+                            Qt.callLater(() => {
+                                wpInput.forceActiveFocus();
+                                wpInput.selectAll();
+                            });
+                        } else {
+                            wpInput.focus = false;
+                            root.forceActiveFocus();
+                        }
+                    }
+
+                    contentItem: RowLayout {
+                        id: wpBtnRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        MaterialSymbol {
+                            text: wpFooter.intervalMs > 0 ? "timer" : "timer_off"
+                            iconSize: 18
+                            color: wpFooter.editorOpen ? ui.fgContainer : ui.fgSurface
+                        }
+
+                        StyledText {
+                            text: wpFooter.formatLabel()
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            font.weight: Font.Medium
+                            color: wpFooter.editorOpen ? ui.fgContainer : ui.fgSurface
+                        }
+                    }
+                }
+
+                RowLayout {
+                    visible: wpFooter.editorOpen
+                    spacing: 6
+
+                    Rectangle {
+                        implicitWidth: 74
+                        implicitHeight: 38
+                        radius: 19
+                        color: ui.surface
+                        border.width: wpInput.activeFocus ? 2 : 1
+                        border.color: wpInput.activeFocus ? ui.accent : Qt.rgba(1, 1, 1, 0.14)
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.IBeamCursor
+                            onClicked: {
+                                wpInput.forceActiveFocus();
+                                wpInput.selectAll();
+                            }
+                        }
+
+                        TextInput {
+                            id: wpInput
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            verticalAlignment: TextInput.AlignVCenter
+                            horizontalAlignment: TextInput.AlignHCenter
+                            validator: IntValidator { bottom: 0; top: 99999 }
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            font.weight: Font.DemiBold
+                            font.family: Appearance.font.family.main
+                            color: ui.fgSurface
+                            selectionColor: ui.accent
+                            Component.onCompleted: text = wpFooter.valueForUnit()
+                            onActiveFocusChanged: root.editingText = activeFocus
+                            onAccepted: {
+                                wpFooter.applyInput();
+                                wpFooter.editorOpen = false;
+                                focus = false;
+                                root.forceActiveFocus();
+                            }
+                            Keys.onEscapePressed: {
+                                text = wpFooter.valueForUnit();
+                                wpFooter.editorOpen = false;
+                                focus = false;
+                                root.forceActiveFocus();
+                            }
+                        }
+                    }
+
+                    RippleButton {
+                        implicitWidth: 48
+                        implicitHeight: 38
+                        buttonRadius: 19
+                        colBackground: ui.surface
+                        colBackgroundHover: ui.hover
+                        onClicked: {
+                            wpFooter.unit = (wpFooter.unit === "sec") ? "min" : "sec";
+                            wpInput.text = wpFooter.valueForUnit();
+                            wpInput.forceActiveFocus();
+                            wpInput.selectAll();
+                        }
+                        contentItem: StyledText {
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: wpFooter.unit
+                            font.pixelSize: Appearance.font.pixelSize.small
+                            font.weight: Font.Bold
+                            color: ui.accent
+                        }
+                    }
+
+                    RippleButton {
+                        implicitWidth: 38
+                        implicitHeight: 38
+                        buttonRadius: 19
+                        colBackground: ui.accent
+                        colBackgroundHover: ui.accentHover
+                        onClicked: {
+                            wpFooter.applyInput();
+                            wpFooter.editorOpen = false;
+                            wpInput.focus = false;
+                            root.forceActiveFocus();
+                        }
+                        contentItem: Item {
+                            MaterialSymbol {
+                                anchors.centerIn: parent
+                                text: "check"
+                                iconSize: 18
+                                color: ui.fgAccent
+                            }
+                        }
+                    }
+
+                    RippleButton {
+                        implicitWidth: 38
+                        implicitHeight: 38
+                        buttonRadius: 19
+                        colBackground: ui.surface
+                        colBackgroundHover: ui.hover
+                        onClicked: {
+                            Config.options.wallpaperSelector.changeInterval = 0;
+                            wpInput.text = "0";
+                            wpFooter.editorOpen = false;
+                            wpInput.focus = false;
+                            root.forceActiveFocus();
+                        }
+                        contentItem: Item {
+                            MaterialSymbol {
+                                anchors.centerIn: parent
+                                text: "timer_off"
+                                iconSize: 18
+                                color: ui.fgSurface
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

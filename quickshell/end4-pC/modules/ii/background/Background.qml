@@ -178,6 +178,7 @@ Variants {
             interval: Config.options.wallpaperSelector.changeInterval
             running: Config.options.wallpaperSelector.changeInterval > 0
             repeat: true
+            onIntervalChanged: if (running) restart()
             onTriggered: {
                 if (Wallpapers.folderModel.count > 0) {
                     Wallpapers.randomFromCurrentFolder()

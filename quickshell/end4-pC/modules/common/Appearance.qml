@@ -41,6 +41,7 @@ Singleton {
             case "secondary":          return colors.colSecondary
             case "tertiary":           return colors.colTertiary
             case "primaryContainer":   return colors.colPrimaryContainer
+            case "wallpaperGlass":     return ColorUtils.mix(colors.colPrimaryContainer, colors.colLayer0, 0.45)
             case "secondaryContainer": return colors.colSecondaryContainer
             case "tertiaryContainer":  return colors.colTertiaryContainer
             case "layer0":             return colors.colLayer0

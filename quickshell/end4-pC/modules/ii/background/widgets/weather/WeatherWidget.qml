@@ -208,7 +208,7 @@ AbstractBackgroundWidget {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 34
                             radius: Appearance.rounding?.large ?? 14
-                            color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                            color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                             RowLayout {
                                 anchors.centerIn: parent
@@ -231,7 +231,7 @@ AbstractBackgroundWidget {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 34
                             radius: Appearance.rounding?.large ?? 14
-                            color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                            color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                             RowLayout {
                                 anchors.centerIn: parent
@@ -338,7 +338,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -373,7 +373,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -409,7 +409,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -444,7 +444,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -517,7 +517,7 @@ AbstractBackgroundWidget {
                             text: Weather.data?.city ?? "--"
                             font.pixelSize: Appearance.font.pixelSize.small
                             color: Appearance.colors.colOnPrimaryContainer
-                            opacity: 0.6
+                            opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.6
                             elide: Text.ElideRight
                         }
                     }
@@ -552,7 +552,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -575,7 +575,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -598,7 +598,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -621,7 +621,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 38
                         radius: Appearance.rounding?.large ?? 14
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.centerIn: parent
@@ -743,7 +743,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -779,7 +779,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -815,7 +815,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -851,7 +851,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -887,7 +887,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent
@@ -923,7 +923,7 @@ AbstractBackgroundWidget {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: Appearance.rounding?.large ?? 18
-                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)
+                        color: Appearance.colors.colSurfaceVariant ?? ColorUtils.transparentize(Appearance.colors.colLayer0, Config.options.background.widgets.glass.enable ? 0.52 : 0.8)
 
                         RowLayout {
                             anchors.fill: parent

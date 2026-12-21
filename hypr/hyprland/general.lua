@@ -76,16 +76,24 @@ hl.config({
 
         blur = {
             enabled = true,
-            xray = true,
+            variant = "acrylic",
+            xray = false,
             special = false,
             new_optimizations = true,
-            size = 10,
+            size = 6,
             passes = 3,
-            brightness = 1,
-            noise = 0.05,
-            contrast = 0.89,
-            vibrancy = 0.5,
-            vibrancy_darkness = 0.5,
+            brightness = 1.28,
+            noise = 0.025,
+            contrast = 1.02,
+            vibrancy = 0.90,
+            vibrancy_darkness = 0.0,
+            acrylic = {
+                refraction = 18,
+                bulb = 32,
+                clarity = 0.28,
+                aberration = 0.025,
+                tint = "rgba(ffb4a728)"
+            },
             popups = false,
             popups_ignorealpha = 0.6,
             input_methods = true,
@@ -100,8 +108,8 @@ hl.config({
 
         },
         -- Dim
-        dim_inactive = true,
-        dim_strength = 0.05,
+        dim_inactive = false,
+        dim_strength = 0.0,
         dim_special = 0.2
     },
     animations = {

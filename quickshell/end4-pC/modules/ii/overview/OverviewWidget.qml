@@ -85,6 +85,7 @@ Item {
             glassEnabled: (parent?.color.a ?? 0) > 0
             cardRadius: parent?.radius ?? 0
             tint: parent?.color ?? 'transparent'
+            tintStrength: 0.78
         }
         property real padding: 10
         anchors.fill: parent

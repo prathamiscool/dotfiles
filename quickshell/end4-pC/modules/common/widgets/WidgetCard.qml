@@ -1,5 +1,6 @@
 import QtQuick
 import qs.modules.common
+import qs.modules.common.functions
 
 Rectangle {
     id: root
@@ -9,9 +10,12 @@ Rectangle {
     property color tint: Appearance.colors.colLayer1
     property real tintOpacity: 0.55
     property bool glass: true
+    readonly property bool glassActive: root.glass && Config.options.background.widgets.glass.enable
 
     radius: Appearance.rounding?.verylarge ?? 30
-    color: glass && Config.options.background.widgets.glass.enable ? "transparent" : Appearance.colors.colPrimaryContainer
+    color: root.glassActive ? "transparent" : Appearance.colors.colPrimaryContainer
+    border.width: root.glassActive ? 1 : 0
+    border.color: root.glassActive ? ColorUtils.transparentize(Appearance.colors.colPrimary, 0.72) : "transparent"
 
     StyledRectangularShadow {
         target: root

@@ -634,7 +634,7 @@ AbstractBackgroundWidget {
                                 text: root.currentPlayer?.trackTitle ?? Translation.tr("Something")
                                 font.pixelSize: Appearance.font.pixelSize.small
                                 color: Appearance.colors.colOnPrimaryContainer
-                                opacity: 0.65
+                                opacity: Config.options.background.widgets.glass.enable ? 0.88 : 0.65
                                 elide: Text.ElideRight
                             }
                         }
@@ -646,7 +646,9 @@ AbstractBackgroundWidget {
                             implicitWidth: controlsRow.implicitWidth + 10
                             implicitHeight: root.buttonSize + 8
                             radius: Appearance.rounding?.full ?? 999
-                            color: ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.9)
+                            color: Config.options.background.widgets.glass.enable
+                                ? ColorUtils.transparentize(Appearance.colors.colLayer0, 0.55)
+                                : ColorUtils.transparentize(Appearance.colors.colOnPrimaryContainer, 0.9)
 
                             RowLayout {
                                 id: controlsRow

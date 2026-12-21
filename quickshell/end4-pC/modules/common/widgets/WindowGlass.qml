@@ -198,6 +198,7 @@ Item {
                 source: "file://" + root.wallpaper
                 fillMode: Image.PreserveAspectCrop
                 sourceSize: Qt.size(Math.ceil(root.scr.width * root.scr.devicePixelRatio), Math.ceil(root.scr.height * root.scr.devicePixelRatio))
+                mipmap: true
                 asynchronous: true
                 cache: true
             }

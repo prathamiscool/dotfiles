@@ -41,18 +41,18 @@
     },
     "palette": {
       "accentColor": "",
-      "namedScheme": "rosepine",
-      "namedSchemePrimary": "iris",
-      "namedSchemeSecondary": "iris",
+      "namedScheme": "",
+      "namedSchemePrimary": "",
+      "namedSchemeSecondary": "",
       "type": "auto"
     },
     "transparency": {
       "automatic": true,
       "backgroundTransparency": 0.08895775139664804,
       "contentTransparency": 0.57,
-      "enable": false
+      "enable": true
     },
-    "uiBackground": "oled",
+    "uiBackground": "themed",
     "wallpaperTheming": {
       "enableAppsAndShell": true,
       "enableQtApps": true,
@@ -124,17 +124,17 @@
     "splitSide": "left",
     "thumbnailPath": "",
     "wallpaperAnimation": "magic",
-    "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_qrv9vl.png",
+    "wallpaperPath": "/home/plutus/Pictures/Wallpapers/wallhaven_4deo7o.jpg",
     "widgets": {
       "blurRadius": 32,
       "blurWidgets": false,
       "calendar": {
-        "enable": false,
+        "enable": true,
         "placementStrategy": "free",
         "sizeMode": "2x2",
-        "x": 400,
-        "y": 100,
-        "z": 0
+        "x": 1608,
+        "y": 36,
+        "z": 2
       },
       "clock": {
         "color": "",
@@ -150,7 +150,7 @@
           "secondHandStyle": "dot",
           "sides": 14,
           "timeIndicators": true,
-          "useSineCookie": false
+          "useSineCookie": true
         },
         "daily": {
           "variant": "badge"
@@ -172,7 +172,7 @@
         "pixel": {
           "orientation": "vertical"
         },
-        "placementStrategy": "leastBusy",
+        "placementStrategy": "free",
         "quote": {
           "enable": false,
           "followClock": false,
@@ -181,9 +181,9 @@
         "showOnlyWhenLocked": false,
         "style": "cookie",
         "styleLocked": "cookie",
-        "x": 1165,
-        "y": 605,
-        "z": 1
+        "x": 1631,
+        "y": 310,
+        "z": 2
       },
       "customImage": {
         "enable": false,
@@ -209,15 +209,15 @@
         "z": 0
       },
       "glass": {
-        "enable": false,
-        "haze": 3,
+        "enable": true,
+        "haze": 2,
         "pull": 26,
-        "rimWidth": 16,
-        "sheen": 0.55,
+        "rimWidth": 14,
+        "sheen": 0.28,
         "split": 0.06,
-        "tint": "transparent",
-        "tintStrength": 0.3,
-        "vividness": 1.3
+        "tint": "wallpaperGlass",
+        "tintStrength": 0.64,
+        "vividness": 1
       },
       "imageCard": {
         "enable": false,
@@ -237,15 +237,15 @@
       },
       "media": {
         "backgroundShape": "Cookie4Sided",
-        "enable": false,
+        "enable": true,
         "placementStrategy": "free",
         "showControls": true,
         "showLyrics": false,
         "showTitles": true,
         "sizeMode": "1x3",
-        "x": 800,
-        "y": 500,
-        "z": 0
+        "x": 36,
+        "y": 300,
+        "z": 2
       },
       "menuHidden": [],
       "notes": {
@@ -256,12 +256,12 @@
         "z": 0
       },
       "resources": {
-        "enable": false,
+        "enable": true,
         "placementStrategy": "free",
         "vertical": false,
-        "x": 400,
-        "y": 100,
-        "z": 0
+        "x": 36,
+        "y": 168,
+        "z": 4
       },
       "shadow": true,
       "sticker": {
@@ -302,24 +302,24 @@
       },
       "visualizer": {
         "colorSource": "theme",
-        "enable": false,
-        "height": 260,
+        "enable": true,
+        "height": 366,
         "placementStrategy": "free",
         "ringSize": 380,
-        "sensitivity": 1,
-        "style": "bars",
+        "sensitivity": 1.54,
+        "style": "aurora",
         "x": 0,
         "y": 0,
         "z": -1000
       },
       "weather": {
-        "enable": false,
+        "enable": true,
         "expanded": false,
         "placementStrategy": "free",
         "sizeMode": "1x3",
-        "x": 400,
-        "y": 100,
-        "z": 0
+        "x": 36,
+        "y": 36,
+        "z": 3
       },
       "worldClock": {
         "clockCount": 4,
@@ -359,7 +359,7 @@
     "battery": {
       "showCharging": true,
       "showPercentage": true,
-      "style": "bar"
+      "style": "macos"
     },
     "borderless": "segmented",
     "bottom": true,
@@ -449,9 +449,9 @@
     "verbose": true,
     "vertical": false,
     "weather": {
-      "city": "",
+      "city": "Satna,IN",
       "enable": false,
-      "enableGPS": true,
+      "enableGPS": false,
       "fetchInterval": 10,
       "useUSCS": false
     },
@@ -560,13 +560,13 @@
       "enable": false
     },
     "decoration": {
-      "activeOpacity": 1,
+      "activeOpacity": 0.92,
       "blur": {
         "enabled": true,
         "passes": 3,
-        "size": 1
+        "size": 6
       },
-      "inactiveOpacity": 0.9,
+      "inactiveOpacity": 0.56,
       "rounding": 22,
       "shadow": {
         "enabled": true,
@@ -575,11 +575,11 @@
     },
     "general": {
       "borderColor": {
-        "activeOpacity": 0.47,
-        "activeRole": "layer0Border",
-        "enable": false,
-        "inactiveOpacity": 0.2,
-        "inactiveRole": "layer0Border"
+        "activeOpacity": 0.95,
+        "activeRole": "primary",
+        "enable": true,
+        "inactiveOpacity": 0.40,
+        "inactiveRole": "primaryContainer"
       },
       "borderSize": 2,
       "gapsIn": 2,
@@ -944,7 +944,7 @@
     "stronglyAdviseUpdateThreshold": 200
   },
   "wallpaperSelector": {
-    "changeInterval": 300000,
+    "changeInterval": 900000,
     "closeAfterSelection": true,
     "columns": 4,
     "liveWallpapersPath": "",

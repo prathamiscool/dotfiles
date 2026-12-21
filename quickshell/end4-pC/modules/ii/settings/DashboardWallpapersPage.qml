@@ -168,14 +168,11 @@ Item {
                     onFoldersRequested: GlobalStates.wallpaperSelectorOpen = true
                 }
 
-                DashboardSpinCard {
+                DashboardWallpaperIntervalCard {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.preferredHeight: 1
-                    controlKey: "desktop:Wallpaper change interval (min)"
-                    title: Translation.tr("Change every (min)")
-                    icon: "timer"
-                    tileShape: MaterialShape.Shape.Gem
+                    title: Translation.tr("Auto wallpaper")
                     pager: root.pager
                     staggerMs: root.staggerMs
                     animIndex: 2
