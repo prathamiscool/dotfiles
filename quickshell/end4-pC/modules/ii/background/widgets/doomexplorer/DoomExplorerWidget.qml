@@ -1,29 +1,30 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import qs
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 import qs.modules.ii.background.widgets
-import "playlist.js" as Playlist
 
 AbstractBackgroundWidget {
     id: root
     configEntryName: "doomExplorer"
     hoverEnabled: true
 
-    readonly property var clips: Playlist.items ?? []
+    property var clips: []
+    property string lastClipSig: ""
     property int currentIdx: 0
-    property int nextIdx: clips.length > 1 ? 1 : 0
+    property int nextIdx: 0
     property bool frontIsA: true
     property real morphValue: 0.0
     property bool morphing: false
     property real shaderTime: 0.0
-    property point pressPos: Qt.point(-1, -1)
 
     readonly property real cardWidth: 340
     readonly property real cardHeight: 208
+    readonly property bool buttonHovered: launchZone.containsMouse
 
     implicitWidth: card.implicitWidth
     implicitHeight: card.implicitHeight
@@ -31,7 +32,7 @@ AbstractBackgroundWidget {
     function clipSource(idx) {
         if (!clips || clips.length === 0) return "";
         const item = clips[((idx % clips.length) + clips.length) % clips.length];
-        return Qt.resolvedUrl(item.file);
+        return item.file;
     }
 
     function clipHoldMs(idx) {
@@ -42,6 +43,28 @@ AbstractBackgroundWidget {
 
     function launchDoomExplorer() {
         Quickshell.execDetached(["/home/plutus/.config/doom-hyprland/launch.sh", "--fullscreen"]);
+    }
+
+    function applyScannedClips(newItems) {
+        if (!newItems || newItems.length === 0) return;
+        const sig = newItems.map(x => x.file + ":" + x.holdMs).join("|");
+        if (sig === root.lastClipSig) return;
+        root.lastClipSig = sig;
+
+        const firstBoot = (root.clips.length === 0);
+        root.clips = newItems;
+        if (root.currentIdx >= newItems.length) root.currentIdx = 0;
+        root.nextIdx = newItems.length > 1 ? (root.currentIdx + 1) % newItems.length : 0;
+
+        if (firstBoot) {
+            gifA.source = root.clipSource(root.currentIdx);
+            gifA.playing = true;
+            const hold = root.clipHoldMs(root.currentIdx);
+            preloadTimer.interval = Math.max(200, hold - 650);
+            holdTimer.interval = hold;
+            preloadTimer.restart();
+            holdTimer.restart();
+        }
     }
 
     function prepareNextClip() {
@@ -75,7 +98,6 @@ AbstractBackgroundWidget {
         root.morphValue = 0.0;
         root.morphing = false;
 
-        // Release inactive clip to keep RAM tiny until preloaded
         if (root.frontIsA) {
             gifB.playing = false;
             gifB.source = "";
@@ -91,28 +113,28 @@ AbstractBackgroundWidget {
         holdTimer.restart();
     }
 
-    Component.onCompleted: {
-        if (clips.length > 0) {
-            gifA.source = root.clipSource(0);
-            gifA.playing = true;
-            const hold = root.clipHoldMs(0);
-            preloadTimer.interval = Math.max(200, hold - 650);
-            holdTimer.interval = hold;
-            preloadTimer.restart();
-            holdTimer.restart();
+    Process {
+        id: fanartScanner
+        command: ["python3", "/home/plutus/.config/doom-hyprland/scan_fanarts.py"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const raw = text.trim();
+                if (!raw) return;
+                try {
+                    const parsed = JSON.parse(raw);
+                    root.applyScannedClips(parsed);
+                } catch (e) {}
+            }
         }
     }
 
-    onPressed: (mouse) => {
-        if (mouse.button !== Qt.LeftButton) return;
-        root.pressPos = Qt.point(mouse.x, mouse.y);
-    }
-
-    onClicked: (mouse) => {
-        if (mouse.button !== Qt.LeftButton) return;
-        const moved = Math.hypot(mouse.x - root.pressPos.x, mouse.y - root.pressPos.y);
-        if (!root.dragging && moved < 6) {
-            root.launchDoomExplorer();
+    Timer {
+        interval: 15000
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!fanartScanner.running) fanartScanner.running = true;
         }
     }
 
@@ -150,8 +172,8 @@ AbstractBackgroundWidget {
         glass: false
         blurred: false
         color: "#0c0a09"
-        border.width: root.containsMouse ? 2 : 1
-        border.color: root.containsMouse ? "#c8462c" : ColorUtils.transparentize("#8c7b52", 0.45)
+        border.width: root.buttonHovered ? 2 : 1
+        border.color: root.buttonHovered ? "#c8462c" : ColorUtils.transparentize("#8c7b52", 0.45)
 
         Behavior on border.color {
             ColorAnimation { duration: 180 }
@@ -208,7 +230,7 @@ AbstractBackgroundWidget {
                 property variant sourceB: root.frontIsA ? srcB : srcA
                 property real morph: root.morphValue
                 property real time: root.shaderTime
-                property real hoverGlow: root.containsMouse ? 1.0 : 0.0
+                property real hoverGlow: root.buttonHovered ? 1.0 : 0.0
                 property vector2d size: Qt.vector2d(width, height)
 
                 Behavior on hoverGlow {
@@ -218,7 +240,7 @@ AbstractBackgroundWidget {
                 fragmentShader: Qt.resolvedUrl("doomMorph.frag.qsb")
             }
 
-            // Bottom dark Doom scrim so label pops crisply over bright GIFs
+            // Bottom dark Doom scrim so title reads crisply over any fan art
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
@@ -230,48 +252,33 @@ AbstractBackgroundWidget {
                 }
             }
 
-            Row {
+            Text {
+                anchors.left: parent.left
+                anchors.bottom: parent.bottom
+                anchors.leftMargin: 16
+                anchors.bottomMargin: 14
+                text: "DOOM EXPLORER"
+                color: "#f2e5cb"
+                font.family: Appearance.font.family.monospace
+                font.pixelSize: 15
+                font.weight: Font.Bold
+                font.letterSpacing: 1.4
+                style: Text.Outline
+                styleColor: "#090707"
+            }
+
+            // Top half remains handled by parent AbstractBackgroundWidget as dragger;
+            // Bottom half acts strictly as the launch button.
+            MouseArea {
+                id: launchZone
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.margins: 14
-                spacing: 8
-
-                Text {
-                    text: "DOOM EXPLORER"
-                    color: "#f2e5cb"
-                    font.family: Appearance.font.family.monospace
-                    font.pixelSize: 15
-                    font.weight: Font.Bold
-                    font.letterSpacing: 1.4
-                    style: Text.Outline
-                    styleColor: "#090707"
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                Item { width: 1; height: 1; visible: true }
-
-                Rectangle {
-                    visible: root.containsMouse
-                    radius: 8
-                    color: Qt.rgba(0.68, 0.16, 0.10, 0.88)
-                    border.width: 1
-                    border.color: "#d4ab6a"
-                    width: launchLbl.implicitWidth + 14
-                    height: launchLbl.implicitHeight + 6
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    Text {
-                        id: launchLbl
-                        anchors.centerIn: parent
-                        text: "FULLSCREEN"
-                        color: "#fff4de"
-                        font.family: Appearance.font.family.monospace
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        font.letterSpacing: 0.9
-                    }
-                }
+                height: parent.height * 0.5
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.launchDoomExplorer()
             }
         }
     }
