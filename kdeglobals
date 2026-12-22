@@ -1,6 +1,6 @@
 [ColorEffects:Disabled]
 ChangeSelectionColor=
-Color=#1d1d1f
+Color=#1d2024
 ColorAmount=0.5
 ColorEffect=3
 ContrastAmount=0
@@ -11,7 +11,7 @@ IntensityEffect=0
 
 [ColorEffects:Inactive]
 ChangeSelectionColor=true
-Color=#0b0b0c
+Color=#080b10
 ColorAmount=0.025
 ColorEffect=0
 ContrastAmount=0.1
@@ -21,120 +21,120 @@ IntensityAmount=0
 IntensityEffect=0
 
 [Colors:Button]
-BackgroundAlternate=#454446
-BackgroundNormal=#2a2a2b
-DecorationFocus=#c0c7d5
-DecorationHover=#c0c7d5
-ForegroundActive=#e4e2e3
-ForegroundInactive=#919092
+BackgroundAlternate=#43474e
+BackgroundNormal=#25282d
+DecorationFocus=#9fc6fa
+DecorationHover=#9fc6fa
+ForegroundActive=#e1e2e8
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#e4e2e3
+ForegroundNormal=#e1e2e8
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [Colors:Complementary]
-BackgroundAlternate=#111112
-BackgroundNormal=#1d1d1f
-DecorationFocus=#c0c7d5
-DecorationHover=#c0c7d5
-ForegroundActive=#e4e2e3
-ForegroundInactive=#919092
+BackgroundAlternate=#111418
+BackgroundNormal=#1d2024
+DecorationFocus=#9fc6fa
+DecorationHover=#9fc6fa
+ForegroundActive=#e1e2e8
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#c8c6c7
+ForegroundNormal=#c3c6cf
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [Colors:Header]
-BackgroundAlternate=#1d1d1f
-BackgroundNormal=#1d1d1f
-DecorationFocus=#c0c7d5
-DecorationHover=#c0c7d5
-ForegroundActive=#e4e2e3
-ForegroundInactive=#919092
+BackgroundAlternate=#1d2024
+BackgroundNormal=#1d2024
+DecorationFocus=#9fc6fa
+DecorationHover=#9fc6fa
+ForegroundActive=#e1e2e8
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#c8c6c7
+ForegroundNormal=#c3c6cf
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [Colors:Header][Inactive]
-BackgroundAlternate=#454446
-BackgroundNormal=#1d1d1f
-DecorationFocus=#c0c7d5
-DecorationHover=#c0c7d5
+BackgroundAlternate=#43474e
+BackgroundNormal=#1d2024
+DecorationFocus=#9fc6fa
+DecorationHover=#9fc6fa
 ForegroundActive=#8fc9fc
-ForegroundInactive=#919092
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#c8c6c7
+ForegroundNormal=#c3c6cf
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [Colors:Selection]
-BackgroundAlternate=#c0c7d5
-BackgroundNormal=#c0c7d5
-DecorationFocus=#c0c7d5
-DecorationHover=#c1c4cd
-ForegroundActive=#2a313c
-ForegroundInactive=#2a313c
+BackgroundAlternate=#9fc6fa
+BackgroundNormal=#9fc6fa
+DecorationFocus=#9fc6fa
+DecorationHover=#b8c4d8
+ForegroundActive=#00325a
+ForegroundInactive=#00325a
 ForegroundLink=#004b73
 ForegroundNegative=#920023
 ForegroundNeutral=#753400
-ForegroundNormal=#2a313c
+ForegroundNormal=#00325a
 ForegroundPositive=#005228
 ForegroundVisited=#74009f
 
 [Colors:Tooltip]
-BackgroundAlternate=#454446
-BackgroundNormal=#1d1d1f
-DecorationFocus=#c0c7d5
-DecorationHover=#c0c7d5
-ForegroundActive=#e4e2e3
-ForegroundInactive=#919092
+BackgroundAlternate=#43474e
+BackgroundNormal=#1d2024
+DecorationFocus=#9fc6fa
+DecorationHover=#9fc6fa
+ForegroundActive=#e1e2e8
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#e4e2e3
+ForegroundNormal=#e1e2e8
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [Colors:View]
-BackgroundAlternate=#1d1d1f
-BackgroundNormal=#111112
-DecorationFocus=#c0c7d5
-DecorationHover=#575f6b
-ForegroundActive=#e4e2e3
-ForegroundInactive=#919092
+BackgroundAlternate=#1d2024
+BackgroundNormal=#111418
+DecorationFocus=#9fc6fa
+DecorationHover=#38608f
+ForegroundActive=#e1e2e8
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#e4e2e3
+ForegroundNormal=#e1e2e8
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [Colors:Window]
-BackgroundAlternate=#454446
-BackgroundNormal=#1d1d1f
-DecorationFocus=#c0c7d5
-DecorationHover=#c0c7d5
+BackgroundAlternate=#43474e
+BackgroundNormal=#1d2024
+DecorationFocus=#9fc6fa
+DecorationHover=#9fc6fa
 ForegroundActive=#8fc9fc
-ForegroundInactive=#919092
+ForegroundInactive=#8d9199
 ForegroundLink=#8fc9fc
 ForegroundNegative=#ffb3b4
 ForegroundNeutral=#fcb38a
-ForegroundNormal=#c8c6c7
+ForegroundNormal=#c3c6cf
 ForegroundPositive=#00e479
 ForegroundVisited=#ebb2ff
 
 [General]
 ColorScheme=MaterialYouDark
-ColorSchemeHash=2d91c009c2b24193c3e90c73b1907e2b6f52b965
+ColorSchemeHash=093e78251b1e911fcb86dc7b0649bde6482212bf
 LastUsedCustomAccentColor=184,117,220
 TerminalApplication=kitty -1
 XftHintStyle=hintslight
@@ -168,17 +168,17 @@ Sort directories first=true
 Sort hidden files last=false
 Sort reversed=false
 Speedbar Width=168
-View Style=Simple
+View Style=DetailTree
 
 [Sounds]
 Theme=freedesktop
 
 [WM]
-activeBackground=53,53,54
+activeBackground=50,53,58
 activeBlend=252,252,252
 activeFont=Google Sans Flex,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1,Medium
-activeForeground=228,226,227
-inactiveBackground=72,76,83
+activeForeground=225,226,232
+inactiveBackground=62,74,90
 inactiveBlend=161,169,177
-inactiveForeground=223,226,235
+inactiveForeground=215,227,248
 

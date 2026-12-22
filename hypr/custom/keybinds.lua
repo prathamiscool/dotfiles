@@ -92,3 +92,20 @@ hl.bind("switch:on:Lid Switch",
 hl.bind("switch:off:Lid Switch",
     hl.dsp.exec_cmd("~/.config/hypr/custom/scripts/lid_clamshell.sh open"),
     { locked = true, description = "Display: Clamshell open -> Restore laptop screen" })
+
+-- Budgy speaks plain US, so symbol binds match its digits. The laptop still uses the scancode binds above.
+for i = 1, 10 do
+    hl.bind("SUPER + CTRL + " .. (i % 10), function()
+        hl.dispatch(hl.dsp.window.move({ workspace = workspace_in_group(i) }))
+    end, { description = "Window: Move to workspace " .. i })
+end
+
+hl.bind("SUPER + SHIFT + Tab",
+    hl.dsp.exec_cmd("qs -c end4-pC ipc call search toggle || pkill fuzzel || fuzzel"),
+    { description = "App: Search" })
+
+for index, key in ipairs({ "F17", "F18", "F19", "F20" }) do
+    hl.bind("CTRL + ALT + SHIFT + " .. key,
+        hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/budgy-layer " .. (index - 1)),
+        { description = "Budgy: Announce layer " .. (index - 1) })
+end

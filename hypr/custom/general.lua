@@ -33,3 +33,20 @@ hl.config({
         },
     },
 })
+
+-- Budgy's firmware emits QWERTY symbols and real Super chords. Keep all four
+-- keyboard interfaces independent of the laptop's Programmer Dvorak mapping.
+-- These device configs are also applied when the pad reconnects.
+for _, name in ipairs({
+    "keyboarddweebs-budgy",
+    "keyboarddweebs-budgy-keyboard",
+    "keyboarddweebs-budgy-system-control",
+    "keyboarddweebs-budgy-consumer-control",
+}) do
+    hl.device({
+        name = name,
+        kb_layout = "us",
+        kb_variant = "",
+        kb_options = "",
+    })
+end
