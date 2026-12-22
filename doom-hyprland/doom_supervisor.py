@@ -31,6 +31,10 @@ UZDOOM_LIB = BASE_DIR / "bin/uzdoom-app/usr/lib"
 BRIDGE_SO = BASE_DIR / "bridge/libdoom_bridge.so"
 IWAD = BASE_DIR / "wads/freedoom2.wad"
 INI_PATH = BASE_DIR / "config/uzdoom.ini"
+GAMES_DIR = Path.home() / ".local/share/doom-explorer/games"
+SAVES_DIR = Path.home() / ".local/share/doom-explorer/saves"
+SAVES_LINK = Path.home() / "Games" / "Doom-Saves"
+RET_PK3 = BASE_DIR / "runtime/game_return.pk3"
 MPV_SOCK = "/tmp/doom_mpv.sock"
 
 STX = "\ue001"
@@ -41,6 +45,9 @@ RE_UP = re.compile(r"@@DOOMFS:UP\b")
 RE_INSPECT = re.compile(r"@@DOOMFS:INSPECT:(\d+)")
 RE_VCLOSE = re.compile(r"@@DOOMFS:VCLOSE\b")
 RE_VCMD = re.compile(r"@@DOOMFS:VCMD:(\S+)")
+RE_PLAY = re.compile(r"@@DOOMFS:PLAY:([A-Za-z0-9_]+)")
+RE_EXIT_EXPLORER = re.compile(r"@@DOOMFS:EXIT_EXPLORER\b")
+RE_EXIT_GAME = re.compile(r"@@DOOMFS:EXIT_GAME\b")
 
 # Doom Font.CR_* constants
 CR_BRICK = 0
@@ -148,7 +155,8 @@ class DoomSession:
         self.fullscreen = fullscreen
         self.page = 0
         self.pk3_path, self.dirs, self.files, self.cur_slot = generate_pk3(self.cwd)
-        self.r_fd, self.w_fd = os.pipe()
+        self.r_fd = -1
+        self.w_fd = -1
         self.write_lock = threading.Lock()
         self.stop_all = threading.Event()
         self.mpv_proc: subprocess.Popen | None = None
@@ -161,6 +169,8 @@ class DoomSession:
         self.video_resync = threading.Event()
         self.video_seek_target = 0.0
         self.media_win_seq = 0
+        self.pending_game: str | None = None
+        self.exit_app = False
 
     def send_raw(self, data: bytes):
         with self.write_lock:
@@ -506,7 +516,105 @@ class DoomSession:
             if self.ffmpeg_proc and self.ffmpeg_proc.poll() is None:
                 self.ffmpeg_proc.terminate()
 
-    def run(self):
+    def _ensure_saves_dir(self):
+        SAVES_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            if SAVES_LINK.parent.exists() and not SAVES_LINK.exists() and not SAVES_LINK.is_symlink():
+                SAVES_LINK.symlink_to(SAVES_DIR)
+        except OSError:
+            pass
+
+    def _build_game_cmd(self, game_id: str) -> list[str] | None:
+        self._ensure_saves_dir()
+        base_flags = [
+            "stdbuf", "-oL",
+            str(UZDOOM_BIN),
+            "-config", str(INI_PATH),
+            "-savedir", str(SAVES_DIR),
+            "-stdout",
+            "+set", "snd_musicvolume", "0.65",
+            "+set", "snd_sfxvolume", "1",
+            "+set", "i_pauseinbackground", "0",
+            "+set", "vid_activeinbackground", "1",
+        ]
+        ret_files = [str(RET_PK3)] if RET_PK3.exists() else []
+
+        def find_one(root: Path, *patterns: str) -> Path | None:
+            if not root.exists():
+                return None
+            for pat in patterns:
+                hits = sorted(root.rglob(pat), key=lambda p: len(p.parts))
+                if hits:
+                    return hits[0]
+            return None
+
+        if game_id == "freedoom2":
+            return [*base_flags, "-iwad", str(IWAD), *(["-file", *ret_files] if ret_files else [])]
+        if game_id == "freedoom1":
+            f1 = GAMES_DIR / "freedoom1.wad"
+            return [*base_flags, "-iwad", str(f1 if f1.exists() else IWAD), *(["-file", *ret_files] if ret_files else [])]
+        if game_id == "rekkr":
+            f1 = GAMES_DIR / "freedoom1.wad"
+            rk = GAMES_DIR / "REKKR.wad"
+            deh = GAMES_DIR / "REKKR.deh"
+            if rk.exists():
+                files = [str(rk), *([str(deh)] if deh.exists() else []), *ret_files]
+                return [*base_flags, "-iwad", str(f1 if f1.exists() else IWAD), "-file", *files]
+        if game_id == "zelda":
+            lod = GAMES_DIR / "LegendOfDoom.pk3"
+            if lod.exists():
+                return [*base_flags, "-iwad", str(IWAD), "-file", str(lod), *ret_files]
+        if game_id == "myhouse":
+            mh = GAMES_DIR / "myhouse.pk3"
+            if mh.exists():
+                return [*base_flags, "-iwad", str(IWAD), "-file", str(mh), *ret_files]
+        if game_id == "lilith":
+            li = GAMES_DIR / "lilith.pk3"
+            if li.exists():
+                return [*base_flags, "-iwad", str(IWAD), "-file", str(li), *ret_files, "+set", "vid_rendermode", "0"]
+        if game_id == "action2":
+            act = find_one(GAMES_DIR / "ActionDoom2", "action2.wad")
+            if act:
+                return [*base_flags, "-iwad", str(act), *(["-file", *ret_files] if ret_files else [])]
+        if game_id == "simons":
+            ipk = find_one(GAMES_DIR / "SimonsDestiny", "Castlevania.ipk3", "*.ipk3")
+            if ipk:
+                return [*base_flags, "-iwad", str(ipk), *(["-file", *ret_files] if ret_files else [])]
+        if game_id == "ashes":
+            res_dir = GAMES_DIR / "Ashes2063" / "AshesStandalone" / "Resources"
+            iwad_a = res_dir / "freedoom-0.12.1" / "freedoom2.wad"
+            menu_pk = res_dir / "AshesSAMenu.pk3"
+            ep1_pk = res_dir / "Ashes2063Enriched2_23.pk3"
+            fd_patch = res_dir / "Ashes2063EnrichedFDPatch.pk3"
+            if ep1_pk.exists():
+                files = [str(p) for p in (menu_pk, ep1_pk, fd_patch) if p.exists()] + ret_files
+                return [*base_flags, "-iwad", str(iwad_a if iwad_a.exists() else IWAD), "-file", *files]
+        if game_id == "goldensouls2":
+            gs_root = GAMES_DIR / "GoldenSouls2"
+            main_pk = find_one(gs_root, "*Golden*Souls*2*.pk3", "*GS2*.pk3", "*.ipk3", "*.pk3")
+            if main_pk:
+                if main_pk.suffix.lower() == ".ipk3":
+                    return [*base_flags, "-iwad", str(main_pk), *(["-file", *ret_files] if ret_files else [])]
+                extras = sorted([p for p in gs_root.rglob("*.pk3") if p != main_pk and p.name.lower() not in ("uzdoom.pk3", "gzdoom.pk3", "lights.pk3", "brightmaps.pk3", "game_support.pk3", "game_widescreen_gfx.pk3")], key=lambda p: p.name)
+                return [*base_flags, "-iwad", str(IWAD), "-file", str(main_pk), *[str(p) for p in extras], *ret_files]
+        return None
+
+    def _run_game(self, game_id: str):
+        cmd = self._build_game_cmd(game_id)
+        if not cmd:
+            print(f"@@DOOMFS:ERR:Game not found for id={game_id}", flush=True)
+            return
+        apply_doom_window_rule(self.fullscreen)
+        env = os.environ.copy()
+        prev_ld = env.get("LD_LIBRARY_PATH", "")
+        env["LD_LIBRARY_PATH"] = f"{UZDOOM_LIB}:{prev_ld}" if prev_ld else str(UZDOOM_LIB)
+        proc = subprocess.Popen(cmd, cwd=str(UZDOOM_DIR), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        proc.wait()
+
+    def _run_explorer_once(self):
+        self.pk3_path, self.dirs, self.files, self.cur_slot = generate_pk3(self.cwd)
+        self.r_fd, self.w_fd = os.pipe()
+        self.stop_all.clear()
         apply_doom_window_rule(self.fullscreen)
         env = os.environ.copy()
         prev_ld = env.get("LD_LIBRARY_PATH", "")
@@ -525,6 +633,8 @@ class DoomSession:
             "-warp", str(self.cur_slot),
             "+set", "con_notifylines", "0",
             "+set", "show_messages", "0",
+            "+set", "snd_musicvolume", "0.65",
+            "+set", "snd_sfxvolume", "1",
             "+set", "i_pauseinbackground", "0",
             "+set", "vid_activeinbackground", "1",
         ]
@@ -571,6 +681,14 @@ class DoomSession:
                     self.stop_media()
                 elif m := RE_VCMD.search(line):
                     self.handle_viewer_cmd(m.group(1))
+                elif m := RE_PLAY.search(line):
+                    self.pending_game = m.group(1)
+                    proc.terminate()
+                    break
+                elif RE_EXIT_EXPLORER.search(line):
+                    self.exit_app = True
+                    proc.terminate()
+                    break
         finally:
             self.stop_all.set()
             self.stop_media()
@@ -584,6 +702,17 @@ class DoomSession:
                     proc.wait(timeout=2)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+
+    def run(self):
+        while not self.exit_app:
+            self.pending_game = None
+            self._run_explorer_once()
+            if self.exit_app:
+                break
+            if self.pending_game:
+                self._run_game(self.pending_game)
+                continue
+            break
 
 
 def main():

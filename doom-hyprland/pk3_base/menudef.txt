@@ -1,0 +1,33 @@
+LISTMENU "MainMenu"
+{
+    Class "DfsMainListMenu"
+    StaticPatch 94, 2, "M_DOOM"
+    Position 92, 68
+    LineSpacing 22
+    Selector "M_SKULL1", -32, -5
+    Font "BigUpper", "Red"
+    TextItem "EXPLORER", "e", "DfsEnterExplorer"
+    TextItem "PLAY DOOM", "p", "PlayDoomMenu"
+    TextItem "OPTIONS", "o", "OptionsMenu"
+    TextItem "EXIT EXPLORER", "x", "DfsExitExplorer"
+}
+
+OptionMenu "PlayDoomMenu"
+{
+    Title "CHOOSE DOOM GAME"
+    StaticText "CULT-CLASSIC FAN TOTAL CONVERSIONS", 1
+    Command "THE GOLDEN SOULS 2 (MARIO + DOOM)", "netevent dfs_play_goldensouls2"
+    Command "THE LEGEND OF DOOM (ZELDA + DOOM)", "netevent dfs_play_zelda"
+    Command "CASTLEVANIA: SIMON'S DESTINY", "netevent dfs_play_simons"
+    Command "ASHES 2063 (POST-APOCALYPTIC TC)", "netevent dfs_play_ashes"
+    Command "ACTION DOOM 2: URBAN BRAWL", "netevent dfs_play_action2"
+    Command "MYHOUSE.PK3 (HORROR)", "netevent dfs_play_myhouse"
+    Command "REKKR (NORSE DOOM TC)", "netevent dfs_play_rekkr"
+    Command "LILITH.PK3 (GLITCH HORROR)", "netevent dfs_play_lilith"
+    StaticText ""
+    StaticText "VANILLA / FREEDOOM CAMPAIGNS", 1
+    Command "FREEDOOM: PHASE 2 (DOOM II)", "netevent dfs_play_freedoom2"
+    Command "FREEDOOM: PHASE 1 (DOOM I)", "netevent dfs_play_freedoom1"
+    StaticText ""
+    Command "EXIT GAME (BACK TO MENU)", "closemenu; netevent dfs_exit_game"
+}

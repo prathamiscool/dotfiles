@@ -188,6 +188,8 @@ def generate_pk3(start_cwd: Path) -> tuple[Path, list[Path | str], list[Path], i
     with zipfile.ZipFile(pk3_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=3) as zf:
         zf.write(PK3_BASE / "zscript.zc", "zscript.zc")
         zf.write(PK3_BASE / "sndinfo.txt", "sndinfo.txt")
+        if (PK3_BASE / "menudef.txt").exists():
+            zf.write(PK3_BASE / "menudef.txt", "menudef.txt")
 
         font_dir = PK3_BASE / "fonts" / "cleanmono"
         if font_dir.exists():
@@ -206,6 +208,10 @@ def generate_pk3(start_cwd: Path) -> tuple[Path, list[Path | str], list[Path], i
         zf.writestr("DOOMMETA.txt", "\n".join(meta_lines) + "\n")
         for mpath, mbytes in wad_payloads.items():
             zf.writestr(mpath, mbytes)
+
+    ret_pk3 = RUNTIME_DIR / "game_return.pk3"
+    with zipfile.ZipFile(ret_pk3, "w", compression=zipfile.ZIP_DEFLATED) as rzf:
+        rzf.writestr("keyconf.txt", 'defaultbind f12 "quit"\n')
 
     return pk3_path, dirs, files, start_slot
 

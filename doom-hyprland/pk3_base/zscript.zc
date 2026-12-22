@@ -366,6 +366,44 @@ class DoomFileSpec
     String name;
 }
 
+class DfsMainListMenu : ListMenu
+{
+    bool TryRunDfsAction()
+    {
+        if (mDesc && mDesc.mSelectedItem >= 0 && mDesc.mSelectedItem < mDesc.mItems.Size())
+        {
+            Name act = mDesc.mItems[mDesc.mSelectedItem].GetAction();
+            if (act == 'DfsEnterExplorer')
+            {
+                MenuSound("menu/choose");
+                EventHandler.SendNetworkEvent("dfs_enter_explorer");
+                Close();
+                return true;
+            }
+            if (act == 'DfsExitExplorer')
+            {
+                MenuSound("menu/quit1");
+                EventHandler.SendNetworkEvent("dfs_exit_explorer");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    override bool MenuEvent(int mkey, bool fromController)
+    {
+        if (mkey == MKEY_Enter && TryRunDfsAction()) return true;
+        return Super.MenuEvent(mkey, fromController);
+    }
+
+    override bool MouseEvent(int type, int x, int y)
+    {
+        bool ok = Super.MouseEvent(type, x, y);
+        if (ok && type == MOUSE_Release && TryRunDfsAction()) return true;
+        return ok;
+    }
+}
+
 class DoomHyprHandler : StaticEventHandler
 {
     Array<DoomMapCatalog> catalogs;
@@ -373,6 +411,9 @@ class DoomHyprHandler : StaticEventHandler
     int currentSlot;
     int pendingStartSlot;
     bool bootApplied;
+    bool bootMenuShown;
+    bool wantBootMenu;
+    ui bool bootMenuTriggered;
     int hasUp;
     String dirNames[12];
     int dirActive[12];
@@ -612,6 +653,28 @@ class DoomHyprHandler : StaticEventHandler
         }
     }
 
+    void GiveAllExplorerWeapons(Actor p)
+    {
+        if (!p) return;
+        p.bInvulnerable = true;
+        static const String weps[] = {
+            "Backpack", "GreenArmor", "Chainsaw", "Pistol", "Shotgun",
+            "SuperShotgun", "Chaingun", "RocketLauncher", "PlasmaRifle", "BFG9000"
+        };
+        for (int i = 0; i < weps.Size(); i++)
+        {
+            Class<Inventory> cls = weps[i];
+            if (cls && !p.FindInventory(cls))
+            {
+                p.GiveInventory(cls, 1);
+            }
+        }
+        if (p.CountInv("Clip") < 200) p.GiveInventory("Clip", 200);
+        if (p.CountInv("Shell") < 60) p.GiveInventory("Shell", 60);
+        if (p.CountInv("RocketAmmo") < 50) p.GiveInventory("RocketAmmo", 50);
+        if (p.CountInv("Cell") < 300) p.GiveInventory("Cell", 300);
+    }
+
     override void WorldLoaded(WorldEvent e)
     {
         LoadCatalog();
@@ -649,6 +712,12 @@ class DoomHyprHandler : StaticEventHandler
         }
 
         PopulateRoomActors();
+        GiveAllExplorerWeapons(players[consoleplayer].mo);
+        if (!bootMenuShown)
+        {
+            bootMenuShown = true;
+            wantBootMenu = true;
+        }
         doorGen++;
         Console.Printf("@@DOOMFS:READY:%s", currentDir);
     }
@@ -758,8 +827,12 @@ class DoomHyprHandler : StaticEventHandler
         let p = players[consoleplayer].mo;
         if (!p) return;
 
-        if (p.CountInv("Clip") < 50) p.GiveInventory("Clip", 100);
-        if (p.CountInv("Shell") < 20) p.GiveInventory("Shell", 40);
+        p.bInvulnerable = true;
+        if (!p.FindInventory("BFG9000")) GiveAllExplorerWeapons(p);
+        if (p.CountInv("Clip") < 80) p.GiveInventory("Clip", 200);
+        if (p.CountInv("Shell") < 25) p.GiveInventory("Shell", 50);
+        if (p.CountInv("RocketAmmo") < 15) p.GiveInventory("RocketAmmo", 40);
+        if (p.CountInv("Cell") < 100) p.GiveInventory("Cell", 200);
 
         if (syncDelayTics > 0)
         {
@@ -998,7 +1071,27 @@ class DoomHyprHandler : StaticEventHandler
 
     override void NetworkProcess(ConsoleEvent e)
     {
-        if (e.Name == "dfs_close_reader")
+        if (e.Name == "dfs_clear_boot_menu")
+        {
+            wantBootMenu = false;
+        }
+        else if (e.Name == "dfs_enter_explorer" || e.Name == "dfs_exit_game")
+        {
+            wantBootMenu = false;
+            readerOpen = false;
+            IsUiProcessor = false;
+            RequireMouse = false;
+            S_StartSound("misc/w_pkup", CHAN_AUTO, CHANF_UI);
+        }
+        else if (e.Name == "dfs_exit_explorer")
+        {
+            Console.Printf("@@DOOMFS:EXIT_EXPLORER");
+        }
+        else if (e.Name.Left(9) == "dfs_play_")
+        {
+            Console.Printf("@@DOOMFS:PLAY:%s", e.Name.Mid(9));
+        }
+        else if (e.Name == "dfs_close_reader")
         {
             readerOpen = false;
             IsUiProcessor = false;
@@ -1252,6 +1345,13 @@ class DoomHyprHandler : StaticEventHandler
 
     override void RenderOverlay(RenderEvent e)
     {
+        if (wantBootMenu && !bootMenuTriggered && Menu.GetCurrentMenu() == null)
+        {
+            bootMenuTriggered = true;
+            EventHandler.SendNetworkEvent("dfs_clear_boot_menu", 0);
+            Menu.SetMenu('MainMenu');
+        }
+
         if (lastDoorGen != doorGen)
         {
             DrawAllDoorPlaques();
