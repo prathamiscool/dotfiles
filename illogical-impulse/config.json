@@ -586,7 +586,7 @@
             "enable": false
         },
         "decoration": {
-            "activeOpacity": 0.92,
+            "activeOpacity": 1.0,
             "blur": {
                 "enabled": true,
                 "passes": 3,

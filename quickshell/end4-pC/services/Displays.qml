@@ -95,6 +95,27 @@ Singleton {
             if (n.startsWith("monitor") || n === "focusedmon" || n === "configreloaded") {
                 refreshDebounce.restart();
             }
+            if (n === "monitorremoved" || n === "monitorremovedv2") {
+                unplugRecovery.restart();
+            }
+        }
+    }
+
+    // Restore the laptop panel if an external-only projection loses its output.
+    // This is a live fallback and does not rewrite the dashboard's saved layout.
+    Timer {
+        id: unplugRecovery
+        interval: 500
+        repeat: false
+        onTriggered: {
+            const intMon = root.internalMonitor;
+            // Hyprland can report monitor removal while a projection change is
+            // disabling an output. Keep external-only layouts intact whenever
+            // any external monitor is still active; recover only after the last
+            // external output has actually disappeared.
+            if (!intMon || root.activeMonitors.some(m => !(m.name ?? "").startsWith("eDP-"))) return;
+            root._runCmd(["hyprctl", "keyword", "monitor", `${intMon.name},preferred,auto,1`]);
+            root.refresh();
         }
     }
 
