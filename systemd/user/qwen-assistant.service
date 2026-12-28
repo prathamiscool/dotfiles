@@ -1,0 +1,12 @@
+[Unit]
+Description=Local Qwen3.5 + Whisper.cpp Web Assistant
+After=network.target ollama.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/plutus/.gemini/antigravity/scratch/qwen-assistant/server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Toggle the Qwen + Whisper Web UI in a Hyprland special workspace.
+# Runs in the background until closed or stopped via: qwen-tutor --stop
+
+set -euo pipefail
+
+URL="http://127.0.0.1:8765"
+CLASS="qwen-tutor"
+
+if [[ "${1:-}" == "--stop" ]]; then
+    pkill -f "app=${URL}" 2>/dev/null || true
+    ollama stop qwen3.5:4b 2>/dev/null || true
+    exit 0
+fi
+
+systemctl --user start qwen-assistant.service
+
+if hyprctl clients -j | grep -q "\"title\": \"Qwen Assistant\""; then
+    hyprctl eval 'hl.dispatch(hl.dsp.focuswindow("title:^Qwen Assistant$"))'
+    exit 0
+fi
+
+hyprctl eval 'hl.exec_cmd("brave --app=http://127.0.0.1:8765")'
